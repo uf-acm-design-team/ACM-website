@@ -14,8 +14,8 @@ import { useEffect, useRef } from "react";
  * randomness, simulated once on load (and again on resize, since positions
  * are in hero pixels). The result is handed to the browser as transform /
  * opacity Web Animations on plain elements, which run on the compositor
- * thread. JS only wakes up while a mouse is over the hero (fish ease away from
- * the cursor). Pauses off-screen / in hidden tabs and stays still for reduced
+ * thread. JS only wakes up while a mouse is over the hero or a finger touches
+ * it (fish ease away from the cursor / tap). Pauses off-screen / in hidden tabs and stays still for reduced
  * motion.
  *
  * Why the loop is seamless: every input repeats every 60 s. Schools respawn
@@ -33,7 +33,9 @@ const TAU = Math.PI * 2;
 
 // Top edge of the main band in wave.svg (its 0.94-opacity path), in the
 // SVG's own units. viewBox is "-300 -300 2624 1591", stretched to fill a box
-// that is 168% of the hero wide, starting 34% left of it (-inset-x-[34%]).
+// that is the hero's full height and centred on it. The box is at least 168%
+// of the hero wide, and never narrower than the SVG's own aspect ratio, so the
+// peaks don't get squeezed on tall, narrow (phone) screens.
 const WAVE_TOP = [
   [95.949, 533.985],
   [392.081, -61.361],
@@ -46,7 +48,7 @@ const WAVE_TOP = [
 const BAND_THICKNESS = 277.127; // bottom edge = top edge shifted down by this
 const FISH_DEPTH = 0.15; // fraction of the band below its top edge
 const VB = { x: -300, y: -300, w: 2624, h: 1591 };
-const BOX = { left: -0.34, width: 1.68 }; // wave box relative to hero width
+const MIN_BOX_WIDTH = 1.68; // wave box min width relative to hero width (min-w-[168%])
 
 // ACM fish model, mirrored to face right (direction of travel). Body: a lens
 // of two equal circular arcs with a softly rounded nose. Tail: two arcs of the
@@ -84,6 +86,7 @@ const SLICE_MS = 8; // work per idle slice, so no long tasks
 const KEYS = STEPS / KEY_EVERY; // intervals; KEYS + 1 keyframes
 const START_AT = 16; // s into the loop shown first: one school mid-journey, one arriving
 const FADE_IN = 1500; // ms, first appearance only
+const WAVE_EASE_IN = 1600; // ms the wave takes to glide from rest into its drift
 
 // Hardcoded 60 s schedule: second it enters from the left, fish count, depth
 // lane (fraction of the band's thickness), depth (0 far … 1 near: bigger,
@@ -148,6 +151,7 @@ const CURSOR_RADIUS = 90;
 const CURSOR_PUSH = 120; // px/s at the centre
 const CURSOR_RELAX = 1.2; // 1/s
 const PUSH_CAP = 40; // px
+const TOUCH_LINGER = 500; // ms a tap keeps pushing after the finger lifts
 
 const r = (n: number) => Math.round(n * 10) / 10;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -175,9 +179,10 @@ const pick = <T,>(rng: Rng, list: T[]) => list[Math.floor(rng() * list.length)];
 
 // The wave.svg curve in hero pixel space (affine, so the two Béziers stay
 // exact), sampled every ~2px of arc length. Pure maths: no DOM path queries.
-function samplePath(w: number, h: number) {
+function samplePath(w: number, h: number, boxW: number) {
+  const boxLeft = (w - boxW) / 2; // the box is centred on the hero
   const P = WAVE_TOP.map(([vx, vy]) => ({
-    x: BOX.left * w + ((vx - VB.x) / VB.w) * BOX.width * w,
+    x: boxLeft + ((vx - VB.x) / VB.w) * boxW,
     y: ((vy + FISH_DEPTH * BAND_THICKNESS - VB.y) / VB.h) * h,
   }));
   // Dense parametric samples with cumulative arc length.
@@ -371,6 +376,12 @@ function* bake(g: Geo): Generator<void, Baked, void> {
     f.modeIn = between(rng, lo, hi);
   };
 
+  // Narrow (phone) screens get a shorter edge fade, so fish are fully visible
+  // right from the left edge instead of a third of the way across. Desktop
+  // widths keep the full EDGE_FADE.
+  const edgeFade = clamp(g.W * 0.12, 30, EDGE_FADE);
+  const edgeScale = edgeFade / EDGE_FADE;
+
   const spawn = (j: number) => {
     const plan = SCHEDULE[j];
     const sc = schools[j];
@@ -404,8 +415,8 @@ function* bake(g: Geo): Generator<void, Baked, void> {
       f.wander = [between(rng, 8, 16), between(rng, 8, 16), between(rng, 8, 16), between(rng, 8, 16)];
       f.turnRate = between(rng, 2.4, 3.6);
       // Staggered arrival and departure: each fish fades in/out at its own spot.
-      f.enterAt = between(rng, -30, 20);
-      f.exitAt = between(rng, -20, 30);
+      f.enterAt = between(rng, -30, 20) * edgeScale;
+      f.exitAt = between(rng, -20, 30) * edgeScale;
       f.heading = NaN;
       f.shown = 0;
       f.push = { x: 0, y: 0 };
@@ -627,7 +638,7 @@ function* bake(g: Geo): Generator<void, Baked, void> {
 
     fish.forEach((f, i) => {
       const edge =
-        smoothstep((f.x - f.enterAt) / EDGE_FADE) * smoothstep((g.W + f.exitAt - f.x) / EDGE_FADE);
+        smoothstep((f.x - f.enterAt) / edgeFade) * smoothstep((g.W + f.exitAt - f.x) / edgeFade);
       const goal = f.inPath ? f.opacity * edge * (hitsObstacle(g, f.x, f.y) ? 0.35 : 1) : 0;
       f.shown += (goal - f.shown) * Math.min(1, dt * 3);
       if (after && (n - 2 * STEPS) % KEY_EVERY === 0) {
@@ -795,21 +806,17 @@ export default function HeroOcean() {
     let baked: Baked | null = null;
     let size = { w: 0, h: 0 };
     let faded = false;
+    let waveEase: Animation | null = null;
     let inView = true;
 
-    const measure = (): Geo => {
-      const W = section.clientWidth;
-      const h = section.clientHeight;
-      const { L, n, step, lut } = samplePath(W, h);
-      // Where the path is ~40px left of the screen, so schools enter from
-      // just off-screen instead of along the hidden start of the curve.
-      let first = 0;
-      while (first < n - 1 && lut[(first + 1) * 2] < -40) first++;
-      const lo = first * step;
+    // Fish dim behind the buttons and behind the tagline's actual lines of
+    // text (not its whole box, which is much wider than the words). Rects
+    // include transforms, so they are only final once the entrance animation
+    // has finished and the fonts have loaded (see `settle` below).
+    let lastObstacles: DOMRect[] = [];
+    const measureObstacles = (): DOMRect[] => {
       const base = section.getBoundingClientRect();
-      // Fish dim behind the buttons and behind the tagline's actual lines of
-      // text (not its whole box, which is much wider than the words).
-      const obstacles = [...section.querySelectorAll("[data-hero-obstacle]")].flatMap((el) => {
+      return [...section.querySelectorAll("[data-hero-obstacle]")].flatMap((el) => {
         let rects: DOMRect[];
         if (el.tagName === "P") {
           const range = document.createRange();
@@ -822,6 +829,31 @@ export default function HeroOcean() {
           (b) => new DOMRect(b.left - base.left, b.top - base.top, b.width, b.height),
         );
       });
+    };
+    const sameRects = (a: DOMRect[], b: DOMRect[]) =>
+      a.length === b.length &&
+      a.every(
+        (p, i) =>
+          Math.abs(p.left - b[i].left) < 1 &&
+          Math.abs(p.top - b[i].top) < 1 &&
+          Math.abs(p.width - b[i].width) < 1 &&
+          Math.abs(p.height - b[i].height) < 1,
+      );
+
+    const measure = (): Geo => {
+      const W = section.clientWidth;
+      const h = section.clientHeight;
+      // Layout width of the wave box (offsetWidth ignores its centring
+      // translate and the drift animation); same rule as its CSS otherwise.
+      const boxW = wave?.offsetWidth || Math.max(MIN_BOX_WIDTH * W, (h * VB.w) / VB.h);
+      const { L, n, step, lut } = samplePath(W, h, boxW);
+      // Where the path is ~40px left of the screen, so schools enter from
+      // just off-screen instead of along the hidden start of the curve.
+      let first = 0;
+      while (first < n - 1 && lut[(first + 1) * 2] < -40) first++;
+      const lo = first * step;
+      const obstacles = measureObstacles();
+      lastObstacles = obstacles;
       size = { w: W, h };
       return { W, L, bandPx: (BAND_THICKNESS / VB.h) * h, entryS: lo, lut, step, n, obstacles };
     };
@@ -857,7 +889,11 @@ export default function HeroOcean() {
       pending = created;
       const make = (el: Element, kf: Keyframe[]) => {
         const a = el.animate(kf, opts);
-        a.pause();
+        // Idle, not paused: a paused animation still applies its first frame,
+        // which would snap the fish and wave to loop time 0 (over the running
+        // loop) while the rest is built. finish() sets currentTime, which
+        // brings it back as paused at the right moment.
+        a.cancel();
         created.push(a);
       };
       let b: Baked | null = null;
@@ -939,6 +975,22 @@ export default function HeroOcean() {
         if (!faded) {
           faded = true;
           root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN, easing: "ease-out" });
+          // The loop starts at START_AT, where the wave's drift is already a
+          // few px off rest, so starting the drift would snap the wave. Ease the
+          // artwork inside the drifting box from rest into the drift instead.
+          // (On the image, not the box, so a later rebuild of the box's drift
+          // animation can't override it.)
+          const art = wave?.querySelector<HTMLElement>("img");
+          if (art) {
+            const d = drift(startMs / 1000);
+            waveEase = art.animate(
+              [
+                { transform: `translate3d(${r(-d.x)}px,${r(-d.y)}px,0)` },
+                { transform: "translate3d(0,0,0)" },
+              ],
+              { duration: WAVE_EASE_IN, easing: "cubic-bezier(0.45,0,0.2,1)" },
+            );
+          }
         }
         sync();
       };
@@ -1013,20 +1065,31 @@ export default function HeroOcean() {
       }
       cursorRaf = cursor || busy ? requestAnimationFrame(tickCursor) : 0;
     };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!finePointer.matches || e.pointerType !== "mouse" || !anims.length) {
+    // Mouse: fish ease away from the hovering cursor. Touch / pen: a tap or
+    // drag scatters them, and the finger "lingers" for TOUCH_LINGER ms after
+    // the last contact so a quick tap still has a visible effect. Listeners
+    // are passive, so page scrolling is never blocked.
+    let touchTimer = 0;
+    const onPointer = (e: PointerEvent) => {
+      if (!anims.length) {
         cursor = null;
         return;
       }
+      const mouse = e.pointerType === "mouse";
+      if (mouse && !finePointer.matches) return;
       const b = section.getBoundingClientRect();
       cursor = { x: e.clientX - b.left, y: e.clientY - b.top };
+      if (!mouse) {
+        window.clearTimeout(touchTimer);
+        touchTimer = window.setTimeout(() => (cursor = null), TOUCH_LINGER);
+      }
       if (!cursorRaf) {
         cursorLast = performance.now();
         cursorRaf = requestAnimationFrame(tickCursor);
       }
     };
-    const onPointerLeave = () => {
-      cursor = null;
+    const onPointerLeave = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") cursor = null; // touch clears via touchTimer
     };
 
     const sync = () => {
@@ -1052,6 +1115,32 @@ export default function HeroOcean() {
     });
     ro.observe(section);
 
+    // The first bake runs right away so the fish appear without waiting, but
+    // the tagline and buttons are still sliding in (hero-drop) and the fonts
+    // may still be loading, so the dim zones it measured can be off. Once both
+    // have settled, re-measure and re-bake only if something actually moved;
+    // finish() swaps the new loop in at the same point in time.
+    let disposed = false;
+    let fontTimer = 0;
+    const settle = () => {
+      if (disposed || mq.matches) return;
+      if (!anims.length && !building) return;
+      if (sameRects(measureObstacles(), lastObstacles)) return;
+      build();
+    };
+    const drops = section
+      .getAnimations({ subtree: true })
+      .filter(
+        (a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName === "hero-drop",
+      );
+    Promise.allSettled([document.fonts.ready, ...drops.map((a) => a.finished)]).then(settle);
+    // A font that finishes loading later (e.g. a late font swap) reflows the text too.
+    const onFontsLoaded = () => {
+      window.clearTimeout(fontTimer);
+      fontTimer = window.setTimeout(settle, 100);
+    };
+    document.fonts.addEventListener("loadingdone", onFontsLoaded);
+
     const io = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       sync();
@@ -1060,20 +1149,27 @@ export default function HeroOcean() {
 
     document.addEventListener("visibilitychange", sync);
     mq.addEventListener("change", sync);
-    section.addEventListener("pointermove", onPointerMove, { passive: true });
+    section.addEventListener("pointermove", onPointer, { passive: true });
+    section.addEventListener("pointerdown", onPointer, { passive: true });
     section.addEventListener("pointerleave", onPointerLeave);
     sync();
 
     return () => {
+      disposed = true;
+      waveEase?.cancel();
       cancelBuild();
       teardown();
       cancelAnimationFrame(cursorRaf);
       window.clearTimeout(resizeTimer);
+      window.clearTimeout(fontTimer);
+      document.fonts.removeEventListener("loadingdone", onFontsLoaded);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
       mq.removeEventListener("change", sync);
-      section.removeEventListener("pointermove", onPointerMove);
+      window.clearTimeout(touchTimer);
+      section.removeEventListener("pointermove", onPointer);
+      section.removeEventListener("pointerdown", onPointer);
       section.removeEventListener("pointerleave", onPointerLeave);
       pushEls.forEach((el) => (el.style.transform = ""));
     };
