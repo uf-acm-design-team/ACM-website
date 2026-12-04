@@ -11,8 +11,8 @@ import {
   CALENDAR_SUBTITLE,
   CALENDAR_TYPE_LABELS,
   GOOGLE_CALENDAR_LINK,
-  PLACEHOLDER_EVENTS,
 } from "@/data/calendar";
+import { getCalendarEvents } from "@/data/googleCalendar";
 import CalendarHeader from "@/app/components/Calendar/CalendarHeader";
 import CalendarBoard from "@/app/components/Calendar/CalendarBoard";
 import CalendarFootnote from "@/app/components/Calendar/CalendarFootnote";
@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   title: "Calendar | UF ACM",
 };
 
-export default function CalendarPage() {
+export default async function CalendarPage() {
+  const events = await getCalendarEvents();
+
   return (
     <>
       <Navbar />
@@ -33,7 +35,7 @@ export default function CalendarPage() {
             subtitle={CALENDAR_SUBTITLE}
           />
           <CalendarBoard
-            events={PLACEHOLDER_EVENTS}
+            events={events}
             filters={CALENDAR_FILTERS}
             labels={CALENDAR_LABELS}
             typeLabels={CALENDAR_TYPE_LABELS}
