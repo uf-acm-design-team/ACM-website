@@ -129,7 +129,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Social Lead",
         internship: "CS @ UF",
         image: "/officers/ryan-tram.jpg",
-        team: "social",
+        team: "marketing",
     },
     {
         id: "clara-anderson",
@@ -145,6 +145,6 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Marketing Lead",
         internship: "CpE @ UF",
         image: "/officers/max-fitzgerald.jpg",
-        team: "marketing",
+        team: "social",
     },
 ];
