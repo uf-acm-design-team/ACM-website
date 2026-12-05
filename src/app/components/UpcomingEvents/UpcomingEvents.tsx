@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type EventTag = "RSVP only" | "Workshop" | "Collaboration";
+export type EventTag = "RSVP only" | "Workshop" | "Social" | "Collaboration";
 
 export type EventItem = {
   id: string;
@@ -9,8 +9,8 @@ export type EventItem = {
   title: string;
   /** Display text, e.g. "12:00 – 1:00 PM". */
   time: string;
-  place: string;
-  tag: EventTag;
+  place?: string;
+  tag?: EventTag;
   tagHref: string;
 };
 
@@ -76,13 +76,15 @@ export default function UpcomingEvents({ heading, calendar, emptyMessage, events
                   <p className="text-sm leading-5 text-muted">
                     {weekdayFormat.format(date)} · {event.time}
                   </p>
-                  <p className="text-sm leading-5 text-muted">{event.place}</p>
-                  <Link
-                    href={event.tagHref}
-                    className="mt-2 w-fit text-sm leading-5 font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-                  >
-                    {event.tag}
-                  </Link>
+                  {event.place && <p className="text-sm leading-5 text-muted">{event.place}</p>}
+                  {event.tag && (
+                    <Link
+                      href={event.tagHref}
+                      className="mt-2 w-fit text-sm leading-5 font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                    >
+                      {event.tag}
+                    </Link>
+                  )}
                 </div>
               </li>
             );
