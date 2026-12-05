@@ -10,7 +10,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import { WEEK_STARTS_ON, type CalendarEvent, type CalendarFilter } from "@/data/calendar";
+import { UPCOMING_COUNT, WEEK_STARTS_ON, type CalendarEvent, type CalendarFilter } from "@/data/calendar";
 
 export function toDateKey(date: Date) {
   return format(date, "yyyy-MM-dd");
@@ -51,6 +51,10 @@ export function groupEventsByDay(events: CalendarEvent[]): Map<string, CalendarE
 
 export function getEventsInMonth(events: CalendarEvent[], month: Date) {
   return events.filter((event) => isSameMonth(parseISO(event.start), month)).sort(compareByStart);
+}
+
+export function getNextEvents(events: CalendarEvent[]) {
+  return [...events].sort(compareByStart).slice(0, UPCOMING_COUNT);
 }
 
 function shortTime(date: Date) {

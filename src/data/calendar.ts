@@ -59,4 +59,5 @@ export const GOOGLE_CALENDAR_LINK = {
 };
 
 export const WEEK_STARTS_ON = 0; /* date-fns starts sunday on 0 */
+export const UPCOMING_COUNT = 6; /* how many events the upcoming tab shows */
 
