@@ -1,4 +1,7 @@
-import type { EventItem, UpcomingEventsProps } from "@/app/components/UpcomingEvents/UpcomingEvents";
+import type { EventItem, EventTag, UpcomingEventsProps } from "@/app/components/UpcomingEvents/UpcomingEvents";
+import { formatEventTime } from "@/app/components/Calendar/calendarGrid";
+import { CALENDAR_LABELS, type CalendarEventType } from "@/data/calendar";
+import { getCalendarEvents, getClubToday } from "@/data/googleCalendar";
 
 export const UPCOMING_EVENTS: Omit<UpcomingEventsProps, "events"> = {
   heading: "Coming up at ACM",
@@ -6,43 +9,30 @@ export const UPCOMING_EVENTS: Omit<UpcomingEventsProps, "events"> = {
   emptyMessage: "No upcoming events right now. Check the calendar or our Discord for updates.",
 };
 
-// Placeholder events (copy and times follow the Figma mockup until real data lands).
-const PLACEHOLDER_EVENTS: EventItem[] = [
-  {
-    id: "grad-info-lunch",
-    date: "2026-11-19",
-    title: "Grad Info Lunch w/ NSCoE and ACM",
-    time: "12:00 – 1:00 PM",
-    place: "Reitz Union",
-    tag: "RSVP only",
-    tagHref: "/calendar",
-  },
-  {
-    id: "intro-to-cloud",
-    date: "2026-11-21",
-    title: "Intro to Cloud Workshop",
-    time: "2:00 – 4:00 PM",
-    place: "The Fishbowl",
-    tag: "Workshop",
-    tagHref: "/calendar",
-  },
-  {
-    id: "summer-social",
-    date: "2026-11-22",
-    title: "Summer Social",
-    time: "6:00 – 8:00 PM",
-    place: "The Fishbowl",
-    tag: "Collaboration",
-    tagHref: "/calendar",
-  },
-];
+const TAGS: Record<CalendarEventType, EventTag> = {
+  workshop: "Workshop",
+  social: "Social",
+  collaboration: "Collaboration",
+};
 
 /**
- * Returns the next events, soonest first.
- *
- * Sprint 5: replace this body with the real Google Calendar fetch (keep the signature and
- * return shape). The component does not need to change.
+ * Returns upcoming events from the Google Calendar, soonest first (the component shows the first three).
+ * Dates and times are in club time, so they're right no matter where the server runs.
  */
 export async function getEvents(): Promise<EventItem[]> {
-  return PLACEHOLDER_EVENTS;
+  const today = getClubToday();
+  const events = await getCalendarEvents();
+
+  return events
+    .filter((event) => event.start.slice(0, 10) >= today)
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((event) => ({
+      id: event.id,
+      date: event.start.slice(0, 10),
+      title: event.title,
+      time: formatEventTime(event, CALENDAR_LABELS.allDay),
+      place: event.location,
+      tag: event.rsvpOnly ? "RSVP only" : event.eventType && TAGS[event.eventType],
+      tagHref: "/calendar",
+    }));
 }

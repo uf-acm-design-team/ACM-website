@@ -76,11 +76,11 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
         <div className="flex min-h-0 flex-1 flex-col justify-end gap-[18px] overflow-hidden">
           <p className="line-clamp-2 px-1.5 text-[13.5px] font-medium leading-[18px]">{event.title}</p>
           <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-[11.5px] leading-[14px]">
-            <span className="font-medium text-violet">{formatEventTime(event, labels.allDay)}</span>
+            <span className="shrink-0 font-medium text-violet">{formatEventTime(event, labels.allDay)}</span>
             {event.location && (
-              <span className="flex items-center gap-1 text-muted">
+              <span className="flex min-w-0 items-center gap-1 text-muted">
                 <PinIcon />
-                {event.location}
+                <span className="truncate">{event.location}</span>
               </span>
             )}
           </div>
