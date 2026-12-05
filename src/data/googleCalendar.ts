@@ -1,8 +1,12 @@
 import { addWeeks, addYears, endOfDay, format, isAfter, parseISO } from "date-fns";
-import type { CalendarEvent } from "@/data/calendar";
+import type { CalendarEvent, CalendarEventType } from "@/data/calendar";
 
 const FEED_URL = "https://calendar.google.com/calendar/ical";
 const REFRESH_SECONDS = 3600;
+
+/* put "#workshop" or "#social" anywhere in the event desc to override auto parsed tags  */
+const DESCRIPTION_TAG = /#(workshop|social)\b/i;
+const TITLE_KEYWORD = /\b(workshop|social)\b/i;
 
 type IcsProperty = { params: string; value: string };
 type IcsEvent = Record<string, IcsProperty>;
@@ -64,17 +68,24 @@ function expandWeekly(event: CalendarEvent, rule: string, skipped: string[]): Ca
   return occurrences;
 }
 
+function getEventType(title: string, description?: string): CalendarEventType | undefined {
+  const match = description?.match(DESCRIPTION_TAG) ?? title.match(TITLE_KEYWORD);
+  return match ? (match[1].toLowerCase() as CalendarEventType) : undefined;
+}
+
 function toCalendarEvents(ics: IcsEvent): CalendarEvent[] {
   if (!ics.DTSTART || !ics.SUMMARY || ics.STATUS?.value === "CANCELLED") return [];
 
   const start = toIsoDate(ics.DTSTART);
+  const title = unescapeText(ics.SUMMARY.value);
   const event: CalendarEvent = {
     id: ics.UID?.value ?? `${ics.SUMMARY.value}-${start.iso}`,
-    title: unescapeText(ics.SUMMARY.value),
+    title,
     start: start.iso,
     end: !start.allDay && ics.DTEND ? toIsoDate(ics.DTEND).iso : undefined,
     allDay: start.allDay,
     location: ics.LOCATION ? unescapeText(ics.LOCATION.value) || undefined : undefined,
+    eventType: getEventType(title, ics.DESCRIPTION?.value),
   };
 
   const rule = ics.RRULE?.value;
