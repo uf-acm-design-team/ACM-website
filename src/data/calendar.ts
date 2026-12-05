@@ -1,4 +1,4 @@
-export type CalendarEventType = "workshop" | "social";
+export type CalendarEventType = "workshop" | "social" | "collaboration";
 
 export type CalendarEvent = {
     id: string;
@@ -8,6 +8,7 @@ export type CalendarEvent = {
     allDay: boolean;
     location?: string;
     eventType?: CalendarEventType;
+    rsvpOnly?: boolean; /* set by "#rsvp" in the google event description */
 };
 
 export type CalendarFilter = {
@@ -29,6 +30,7 @@ export const CALENDAR_FILTERS: CalendarFilter[] = [
 export const CALENDAR_TYPE_LABELS: Record<CalendarEventType, string> = {
     workshop: "Workshop",
     social: "Social",
+    collaboration: "Collab",
 };
 
 export const CALENDAR_LABELS = {

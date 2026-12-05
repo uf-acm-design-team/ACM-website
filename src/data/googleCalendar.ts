@@ -1,12 +1,27 @@
 import { addWeeks, addYears, endOfDay, format, isAfter, parseISO } from "date-fns";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import type { CalendarEvent, CalendarEventType } from "@/data/calendar";
 
 const FEED_URL = "https://calendar.google.com/calendar/ical";
 const REFRESH_SECONDS = 3600;
 
-/* put "#workshop" or "#social" anywhere in the event desc to override auto parsed tags  */
-const DESCRIPTION_TAG = /#(workshop|social)\b/i;
-const TITLE_KEYWORD = /\b(workshop|social)\b/i;
+/* every event time is stored as the club's local time, so the server and every visitor show the same times */
+export const CALENDAR_TIME_ZONE = process.env.NEXT_PUBLIC_GOOGLE_CALENDAR_TIMEZONE ?? "America/New_York";
+const CLUB_CLOCK = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CALENDAR_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+/* put "#workshop", "#social", or "#collab" anywhere in the event desc to override auto parsed tags, and "#rsvp" for rsvp only events */
+const DESCRIPTION_TAG = /#(workshop|social|collab(?:oration)?)\b/i;
+const TITLE_KEYWORD = /\b(workshop|social|collab(?:oration)?)\b/i;
+const RSVP_TAG = /#rsvp\b/i;
 
 type IcsProperty = { params: string; value: string };
 type IcsEvent = Record<string, IcsProperty>;
@@ -39,12 +54,23 @@ function toIsoDate({ params, value }: IcsProperty) {
   if (params.includes("VALUE=DATE")) return { iso: date, allDay: true };
 
   const time = `${value.slice(9, 11)}:${value.slice(11, 13)}:${value.slice(13, 15)}`;
-  return { iso: `${date}T${time}${value.endsWith("Z") ? "Z" : ""}`, allDay: false };
+  const iso = `${date}T${time}`;
+  return { iso: value.endsWith("Z") ? utcToClubTime(`${iso}Z`) : iso, allDay: false };
+}
+
+/* turns a UTC time like 2026-12-01T22:00:00Z into club time like 2026-12-01T17:00:00 */
+function utcToClubTime(utcIso: string) {
+  const parts = Object.fromEntries(CLUB_CLOCK.formatToParts(new Date(utcIso)).map((part) => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/* the current date in club time, like 2026-12-04 */
+export function getClubToday() {
+  return utcToClubTime(new Date().toISOString()).slice(0, 10);
 }
 
 function shiftWeeks(iso: string, weeks: number) {
-  const shifted = addWeeks(parseISO(iso), weeks);
-  return iso.endsWith("Z") ? shifted.toISOString() : format(shifted, "yyyy-MM-dd'T'HH:mm:ss");
+  return format(addWeeks(parseISO(iso), weeks), "yyyy-MM-dd'T'HH:mm:ss");
 }
 
 function expandWeekly(event: CalendarEvent, rule: string, skipped: string[]): CalendarEvent[] {
@@ -70,7 +96,10 @@ function expandWeekly(event: CalendarEvent, rule: string, skipped: string[]): Ca
 
 function getEventType(title: string, description?: string): CalendarEventType | undefined {
   const match = description?.match(DESCRIPTION_TAG) ?? title.match(TITLE_KEYWORD);
-  return match ? (match[1].toLowerCase() as CalendarEventType) : undefined;
+  if (!match) return undefined;
+
+  const word = match[1].toLowerCase();
+  return word.startsWith("collab") ? "collaboration" : (word as CalendarEventType);
 }
 
 function toCalendarEvents(ics: IcsEvent): CalendarEvent[] {
@@ -86,6 +115,7 @@ function toCalendarEvents(ics: IcsEvent): CalendarEvent[] {
     allDay: start.allDay,
     location: ics.LOCATION ? unescapeText(ics.LOCATION.value) || undefined : undefined,
     eventType: getEventType(title, ics.DESCRIPTION?.value),
+    rsvpOnly: RSVP_TAG.test(ics.DESCRIPTION?.value ?? ""),
   };
 
   const rule = ics.RRULE?.value;
@@ -106,9 +136,14 @@ export async function getCalendarEvents(): Promise<CalendarEvent[]> {
     const response = await fetch(`${FEED_URL}/${encodeURIComponent(calendarId)}/public/basic.ics`, {
       next: { revalidate: REFRESH_SECONDS },
     });
-    if (!response.ok) return [];
-    return parseIcsEvents(await response.text()).flatMap(toCalendarEvents);
-  } catch {
-    return [];
+    if (!response.ok) throw new Error(`Google Calendar feed returned ${response.status}`);
+
+    const text = await response.text();
+    if (!text.includes("BEGIN:VCALENDAR")) throw new Error("Google Calendar feed was not a calendar");
+
+    return parseIcsEvents(text).flatMap(toCalendarEvents);
+  } catch (error) {
+    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return [];
+    throw error;
   }
 }
