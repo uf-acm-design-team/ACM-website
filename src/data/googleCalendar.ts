@@ -78,9 +78,13 @@ function expandWeekly(event: CalendarEvent, rule: string, skipped: string[]): Ca
   const until = untilMatch
     ? endOfDay(parseISO(`${untilMatch[1]}-${untilMatch[2]}-${untilMatch[3]}`))
     : addYears(new Date(), 1);
+  /* INTERVAL=2 is "every 2 weeks"; COUNT=n is "ends after n times" (skipped dates still count, per the ICS spec) */
+  const interval = Number(rule.match(/INTERVAL=(\d+)/)?.[1] ?? 1);
+  const count = Number(rule.match(/COUNT=(\d+)/)?.[1] ?? Infinity);
   const occurrences: CalendarEvent[] = [];
 
-  for (let week = 0; ; week++) {
+  for (let n = 0; n < count; n++) {
+    const week = n * interval;
     const start = shiftWeeks(event.start, week);
     if (isAfter(parseISO(start), until)) break;
     if (skipped.includes(start.slice(0, 10))) continue;
@@ -102,13 +106,25 @@ function getEventType(title: string, description?: string): CalendarEventType | 
   return word.startsWith("collab") ? "collaboration" : (word as CalendarEventType);
 }
 
-function toCalendarEvents(ics: IcsEvent): CalendarEvent[] {
+/* the date (club time) of the repeat occurrence that an edited "this event only" copy replaces */
+function recurrenceDate(ics: IcsEvent) {
+  return ics["RECURRENCE-ID"] ? toIsoDate(ics["RECURRENCE-ID"]).iso.slice(0, 10) : undefined;
+}
+
+/*
+ * Editing or cancelling one occurrence of a repeating event ("this event only") makes Google export
+ * that occurrence as its own VEVENT with the same UID plus a RECURRENCE-ID. `edited` maps each UID
+ * to those dates, so the repeat skips them and only the edited copy shows (or nothing, if cancelled).
+ */
+function toCalendarEvents(ics: IcsEvent, edited: Map<string, string[]>): CalendarEvent[] {
   if (!ics.DTSTART || !ics.SUMMARY || ics.STATUS?.value === "CANCELLED") return [];
 
   const start = toIsoDate(ics.DTSTART);
   const title = unescapeText(ics.SUMMARY.value);
+  const replaces = recurrenceDate(ics);
+  const uid = ics.UID?.value;
   const event: CalendarEvent = {
-    id: ics.UID?.value ?? `${ics.SUMMARY.value}-${start.iso}`,
+    id: uid ? (replaces ? `${uid}-${replaces}` : uid) : `${ics.SUMMARY.value}-${start.iso}`,
     title,
     start: start.iso,
     end: !start.allDay && ics.DTEND ? toIsoDate(ics.DTEND).iso : undefined,
@@ -123,7 +139,7 @@ function toCalendarEvents(ics: IcsEvent): CalendarEvent[] {
     const skipped = ics.EXDATE
       ? ics.EXDATE.value.split(",").map((value) => toIsoDate({ params: "", value }).iso.slice(0, 10))
       : [];
-    return expandWeekly(event, rule, skipped);
+    return expandWeekly(event, rule, [...skipped, ...((uid && edited.get(uid)) || [])]);
   }
   return [event];
 }
@@ -141,7 +157,15 @@ export async function getCalendarEvents(): Promise<CalendarEvent[]> {
     const text = await response.text();
     if (!text.includes("BEGIN:VCALENDAR")) throw new Error("Google Calendar feed was not a calendar");
 
-    return parseIcsEvents(text).flatMap(toCalendarEvents);
+    const icsEvents = parseIcsEvents(text);
+    // Collected from every VEVENT, cancelled ones included, before anything is expanded.
+    const edited = new Map<string, string[]>();
+    for (const ics of icsEvents) {
+      const date = recurrenceDate(ics);
+      const uid = ics.UID?.value;
+      if (date && uid) edited.set(uid, [...(edited.get(uid) ?? []), date]);
+    }
+    return icsEvents.flatMap((ics) => toCalendarEvents(ics, edited));
   } catch (error) {
     if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return [];
     throw error;
