@@ -75,6 +75,12 @@ export default function Sponsors({ heading, description, action, logos, carousel
   }, [copies, logos.length, carousel.speedPixelsPerSecond]);
 
   const actionClassName = "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border bg-background px-5 text-base leading-[1.4] font-medium text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+  const actionContent = (
+    <>
+      <span className="whitespace-nowrap">{action.label}</span>
+      <Image src="/sponsors/arrow-navy.svg" alt="" width={20} height={20} className="shrink-0" />
+    </>
+  );
   const activeName = hovered ?? focused ?? selected;
 
   return (
@@ -83,12 +89,9 @@ export default function Sponsors({ heading, description, action, logos, carousel
       <div className="flex flex-wrap items-center gap-5 px-6 md:px-10 lg:px-16">
         <h2 id="sponsors-heading" className="font-sans text-base leading-6 font-medium text-muted">{heading}</h2>
         {action.href ? (
-          <a href={action.href} className={`${actionClassName} hover:bg-surface-muted`}>
-            <span className="whitespace-nowrap">{action.label}</span>
-            <Image src="/sponsors/arrow-navy.svg" alt="" width={20} height={20} className="shrink-0" />
-          </a>
+          <a href={action.href} className={`${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
         ) : (
-          <button type="button" disabled className={`${actionClassName} cursor-not-allowed`}>{action.label}</button>
+          <button type="button" disabled className={`${actionClassName} cursor-not-allowed`}>{actionContent}</button>
         )}
         <p className="text-base leading-6 text-muted">{description}</p>
       </div>
@@ -114,9 +117,12 @@ export default function Sponsors({ heading, description, action, logos, carousel
                           tabIndex={duplicate ? -1 : 0}
                           aria-label={`${carousel.select} ${logo.name}`}
                           aria-pressed={selected === logo.name}
-                          onMouseEnter={() => setHovered(logo.name)}
-                          onMouseLeave={() => setHovered(null)}
-                          onFocus={() => setFocused(logo.name)}
+                          // Hover only for a real mouse (touch emulates hover and never clears it),
+                          // and focus only for keyboard focus (a click also focuses the button);
+                          // otherwise the strip stays paused after a click or tap.
+                          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(logo.name); }}
+                          onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}
+                          onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setFocused(logo.name); }}
                           onBlur={() => setFocused(null)}
                           onClick={() => setSelected((current) => current === logo.name ? null : logo.name)}
                           style={{ translate: `0 ${logo.alignmentOffsetY ?? 0}px` }}
