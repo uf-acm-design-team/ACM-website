@@ -13,9 +13,11 @@ const rise =
 
 const baseButton = "inline-flex items-center gap-4 rounded-sm font-sans text-base font-medium";
 
+// Design widths from sm up; on phones the buttons stack and fill the row.
 const buttonVariants: Record<HeroButton["variant"], string> = {
-  primary: "h-14 w-[192px] justify-between px-6 py-4 bg-navy text-accent-foreground",
-  secondary: "h-14 w-[264px] justify-center px-6 py-4 border-[1.5px] border-border bg-surface text-navy",
+  primary: "h-14 w-full sm:w-[192px] justify-center sm:justify-between px-6 py-4 bg-navy text-accent-foreground",
+  secondary:
+    "h-14 w-full sm:w-[264px] justify-center px-6 py-4 border-[1.5px] border-border bg-surface text-navy",
 };
 
 function ArrowIcon() {
@@ -42,7 +44,7 @@ export default function Hero({ content = HERO }: HeroProps) {
       <div
         aria-hidden="true"
         data-hero-wave
-        className="pointer-events-none absolute -inset-x-[34%] inset-y-0 -z-10"
+        className="pointer-events-none absolute top-0 left-1/2 -z-10 h-full aspect-[2624/1591] min-w-[168%] -translate-x-1/2"
       >
         <Image
           src="/hero/wave.svg"
@@ -55,7 +57,7 @@ export default function Hero({ content = HERO }: HeroProps) {
       </div>
       <HeroOcean />
 
-      <h1 className="relative z-10 font-display text-[90px] font-medium leading-[82px] tracking-[-0.03em] text-center text-navy">
+      <h1 className="relative z-10 font-display text-[48px] leading-[46px] sm:text-[68px] sm:leading-[64px] md:text-[90px] md:leading-[82px] font-medium tracking-[-0.03em] text-center text-navy">
         {titleLines.map((line, i) => (
           <span
             key={line}
@@ -69,14 +71,16 @@ export default function Hero({ content = HERO }: HeroProps) {
 
       <p
         data-hero-obstacle
-        className={`relative z-10 mt-3 max-w-3xl text-balance font-sans text-[28px] font-medium leading-[38px] tracking-normal text-center text-navy ${rise} [animation-delay:550ms]`}
+        className={`relative z-10 mt-3 max-w-3xl text-balance font-sans text-[20px] leading-[28px] md:text-[28px] md:leading-[38px] font-medium tracking-normal text-center text-navy ${rise} [animation-delay:550ms]`}
       >
         {tagline.before}
         <strong className="font-semibold">{tagline.highlight}</strong>
         {tagline.after}
       </p>
 
-      <div className={`relative z-10 mt-6 flex flex-wrap justify-center gap-3 ${rise} [animation-delay:750ms]`}>
+      <div
+        className={`relative z-10 mt-6 flex w-full max-w-[320px] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center ${rise} [animation-delay:750ms]`}
+      >
         {buttons.map((button) => (
           <a
             key={button.label}
