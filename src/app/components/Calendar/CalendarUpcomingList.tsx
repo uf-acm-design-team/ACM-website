@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import type { CalendarEvent, CalendarEventType, CalendarLabels } from "@/data/calendar";
+import { UPCOMING_COUNT, type CalendarEvent, type CalendarEventType, type CalendarLabels } from "@/data/calendar";
 import { formatEventTime, toDateKey } from "./calendarGrid";
 import ExternalArrowIcon from "./ExternalArrowIcon";
 
@@ -83,7 +83,7 @@ export default function CalendarUpcomingList({
         })}
       </ol>
 
-      {PLACEHOLDER_ROWS.map((row, index) => (
+      {PLACEHOLDER_ROWS.slice(0, Math.max(0, UPCOMING_COUNT - events.length)).map((row, index) => (
         <div key={index} className={`${ROW_CLASS} ${row.opacity}`}>
           <span className="w-[156px] shrink-0 py-2" aria-hidden="true">
             <span className="block h-[52px] w-[76px] rounded-xl bg-border/50" />

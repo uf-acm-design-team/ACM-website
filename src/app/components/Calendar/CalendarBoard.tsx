@@ -10,6 +10,7 @@ import {
   filterEvents,
   getEventsInMonth,
   getMonthDays,
+  getNextEvents,
   getWeekdayNames,
   groupEventsByDay,
   toDateKey,
@@ -99,7 +100,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
         visibleMonth &&
         today && (
           <CalendarUpcomingList
-            events={monthEvents}
+            events={getNextEvents(monthEvents)}
             today={today}
             checkInHref={checkInHref}
             labels={labels}

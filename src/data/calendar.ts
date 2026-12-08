@@ -1,4 +1,4 @@
-export type CalendarEventType = "workshop" | "social";
+export type CalendarEventType = "workshop" | "social" | "collaboration";
 
 export type CalendarEvent = {
     id: string;
@@ -8,6 +8,7 @@ export type CalendarEvent = {
     allDay: boolean;
     location?: string;
     eventType?: CalendarEventType;
+    rsvpOnly?: boolean; /* set by "#rsvp" in the google event description */
 };
 
 export type CalendarFilter = {
@@ -29,6 +30,7 @@ export const CALENDAR_FILTERS: CalendarFilter[] = [
 export const CALENDAR_TYPE_LABELS: Record<CalendarEventType, string> = {
     workshop: "Workshop",
     social: "Social",
+    collaboration: "Collab",
 };
 
 export const CALENDAR_LABELS = {
@@ -59,65 +61,5 @@ export const GOOGLE_CALENDAR_LINK = {
 };
 
 export const WEEK_STARTS_ON = 0; /* date-fns starts sunday on 0 */
+export const UPCOMING_COUNT = 6; /* how many events the upcoming tab shows */
 
-/* Remove later */
-export const PLACEHOLDER_EVENTS: CalendarEvent[] = [
-    {
-        id: "intro-to-git",
-        title: "Intro to Git & GitHub",
-        start: "2026-11-03T18:00:00-05:00",
-        end: "2026-11-03T19:00:00-05:00",
-        allDay: false,
-        location: "Mala 2100",
-        eventType: "workshop",
-    },
-    {
-        id: "fishbowl-friday-nov-13",
-        title: "Fishbowl Friday",
-        start: "2026-11-13T16:00:00-05:00",
-        end: "2026-11-13T18:00:00-05:00",
-        allDay: false,
-        location: "Mala 2100",
-        eventType: "social",
-    },
-    {
-        id: "intro-to-cloud",
-        title: "Intro to Cloud Workshop",
-        start: "2026-11-21T14:00:00-05:00",
-        end: "2026-11-21T16:00:00-05:00",
-        allDay: false,
-        location: "Mala 2100",
-        eventType: "workshop",
-    },
-    {
-        id: "build-night-portfolio",
-        title: "Build Night: Portfolio Lab",
-        start: "2026-11-24T18:00:00-05:00",
-        end: "2026-11-24T20:00:00-05:00",
-        allDay: false,
-        location: "Mala 2100",
-    },
-    {
-        id: "thanksgiving-break",
-        title: "Thanksgiving break, no events",
-        start: "2026-11-26",
-        allDay: true,
-    },
-    {
-        id: "build-your-own-ai-agent",
-        title: "Build Your Own AI Agent",
-        start: "2026-12-02T17:00:00-05:00",
-        allDay: false,
-        location: "Weimer 1064",
-        eventType: "workshop",
-    },
-    {
-        id: "end-of-semester-social",
-        title: "End of Semester Social",
-        start: "2026-12-04T16:00:00-05:00",
-        end: "2026-12-04T18:00:00-05:00",
-        allDay: false,
-        location: "Mala 2100",
-        eventType: "social",
-    },
-];
