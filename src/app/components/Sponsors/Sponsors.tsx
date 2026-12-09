@@ -87,14 +87,16 @@ export default function Sponsors({ heading, description, action, logos, carousel
   return (
     <section id="sponsors" aria-labelledby="sponsors-heading" className="relative mx-auto w-full max-w-360 scroll-mt-24 pt-10 pb-8 font-sans">
       <div aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-border md:inset-x-10 lg:inset-x-16" />
-      <div className="flex flex-wrap items-center gap-5 px-6 md:px-10 lg:px-16">
-        <h2 id="sponsors-heading" className="font-sans text-base leading-6 font-medium text-muted">{heading}</h2>
+      <div className="flex flex-col items-start gap-5 px-6 md:flex-row md:items-center md:justify-between md:px-10 lg:px-16">
+        <div className="flex flex-col gap-1 md:min-w-0 md:flex-1">
+          <h2 id="sponsors-heading" className="font-sans text-base leading-6 font-medium text-muted">{heading}</h2>
+          <p className="text-base leading-6 text-muted">{description}</p>
+        </div>
         {action.href ? (
           <a href={action.href} className={`${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
         ) : (
           <button type="button" disabled className={`${actionClassName} cursor-not-allowed`}>{actionContent}</button>
         )}
-        <p className="text-base leading-6 text-muted">{description}</p>
       </div>
       {logos.length > 0 && (
         <div className="relative mt-4 border-y border-border">
