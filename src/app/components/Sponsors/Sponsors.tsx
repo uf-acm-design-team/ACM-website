@@ -116,17 +116,11 @@ export default function Sponsors({ heading, description, action, logos, carousel
                           rel="noopener noreferrer"
                           aria-label={logo.linkLabel}
                           tabIndex={duplicate ? -1 : 0}
-                          // Hover only for a real mouse (touch emulates hover and never clears it),
-                          // and focus only for keyboard focus (a click also focuses the link);
-                          // otherwise the strip stays paused after a click or tap.
+                          // Only real mouse hover and focus-visible focus pause the strip.
                           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(logo.name); }}
                           onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}
                           onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setFocused(logo.name); }}
                           onBlur={() => setFocused(null)}
-                          onClick={(event) => {
-                            setHovered(null);
-                            setFocused(event.currentTarget.matches(":focus-visible") ? logo.name : null);
-                          }}
                           style={{ translate: `0 ${logo.alignmentOffsetY ?? 0}px` }}
                           className={`flex h-24 w-max items-center justify-center rounded-lg transition-transform duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none ${activeName === logo.name ? "scale-115" : "scale-100"}`}
                         >
