@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 export type SponsorLogo = {
   name: string;
+  href: string;
+  linkLabel: string;
   src: string;
   alt: string;
   width: number;
@@ -17,7 +19,7 @@ export type SponsorsProps = {
   description: string;
   action: { label: string; href: string | null };
   logos: readonly SponsorLogo[];
-  carousel: { pause: string; resume: string; select: string; speedPixelsPerSecond: number };
+  carousel: { speedPixelsPerSecond: number };
 };
 
 export default function Sponsors({ heading, description, action, logos, carousel }: SponsorsProps) {
@@ -26,8 +28,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
   const [copies, setCopies] = useState(1);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const paused = hovered !== null || focused !== null || selected !== null;
+  const paused = hovered !== null || focused !== null;
   const pausedRef = useRef(paused);
 
   useEffect(() => { pausedRef.current = paused; }, [paused]);
@@ -81,7 +82,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
       <Image src="/sponsors/arrow-navy.svg" alt="" width={20} height={20} className="shrink-0" />
     </>
   );
-  const activeName = hovered ?? focused ?? selected;
+  const activeName = hovered ?? focused;
 
   return (
     <section id="sponsors" aria-labelledby="sponsors-heading" className="relative mx-auto w-full max-w-360 scroll-mt-24 pt-10 pb-8 font-sans">
@@ -101,9 +102,6 @@ export default function Sponsors({ heading, description, action, logos, carousel
             ref={viewportRef}
             id="sponsor-carousel"
             className="overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setSelected(null);
-            }}
           >
             <div className={logos.length === 1 ? "flex w-full justify-center" : "flex w-max"}>
               {(logos.length === 1 ? [0] : [0, 1]).map((groupIndex) => (
@@ -112,24 +110,28 @@ export default function Sponsors({ heading, description, action, logos, carousel
                     const duplicate = groupIndex > 0 || copy > 0;
                     return (
                       <li key={`${copy}-${logo.name}`} aria-hidden={duplicate ? true : undefined} className={`flex h-36 shrink-0 items-center justify-center md:h-40 lg:h-44 ${logos.length > 1 ? "pr-12 md:pr-16 lg:pr-20" : ""}`}>
-                        <button
-                          type="button"
+                        <a
+                          href={logo.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={logo.linkLabel}
                           tabIndex={duplicate ? -1 : 0}
-                          aria-label={`${carousel.select} ${logo.name}`}
-                          aria-pressed={selected === logo.name}
                           // Hover only for a real mouse (touch emulates hover and never clears it),
-                          // and focus only for keyboard focus (a click also focuses the button);
+                          // and focus only for keyboard focus (a click also focuses the link);
                           // otherwise the strip stays paused after a click or tap.
                           onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(logo.name); }}
                           onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}
                           onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setFocused(logo.name); }}
                           onBlur={() => setFocused(null)}
-                          onClick={() => setSelected((current) => current === logo.name ? null : logo.name)}
+                          onClick={(event) => {
+                            setHovered(null);
+                            setFocused(event.currentTarget.matches(":focus-visible") ? logo.name : null);
+                          }}
                           style={{ translate: `0 ${logo.alignmentOffsetY ?? 0}px` }}
                           className={`flex h-24 w-max items-center justify-center rounded-lg transition-transform duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none ${activeName === logo.name ? "scale-115" : "scale-100"}`}
                         >
                           <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} draggable={false} className="h-auto max-h-16 w-auto max-w-40 object-contain md:max-h-18 md:max-w-48 lg:max-h-20 lg:max-w-52" />
-                        </button>
+                        </a>
                       </li>
                     );
                   }))}
