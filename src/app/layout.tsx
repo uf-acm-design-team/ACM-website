@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { SITE_META, SITE_URL } from "@/data/siteMeta";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -13,9 +14,21 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "UF ACM",
-  description:
-    "The Association for Computing Machinery at the University of Florida: events, projects and community for students in computing.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_META.title,
+  description: SITE_META.description,
+  openGraph: {
+    type: "website",
+    siteName: SITE_META.name,
+    title: SITE_META.title,
+    description: SITE_META.description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_META.title,
+    description: SITE_META.description,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
