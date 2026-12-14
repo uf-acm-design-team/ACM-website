@@ -3,11 +3,16 @@ export type Project = {
     tabLabel: string;
     title: string; 
     description: string;
+    dates?: string;
     tech?: string[];
-    image: string;
-    imageAlt: string;
+    images: ProjectImage[];
     websiteHref?: string;
     team?: ProjectTeam;
+};
+
+export type ProjectImage = {
+    src: string;
+    alt: string;
 };
 
 export type ProjectTeam = {
@@ -33,12 +38,21 @@ export const PROJECTS_SUBTITLE = "Projects from the UF ACM design team.";
 export const PROJECTS: Project[] = [
     { // Need to add team link if doing it
         id: "acm-website",
-        tabLabel: "UF ACM Website",
-        title: "UF ACM Website",
+        tabLabel: "Fall 2026 ACM Website Redesign",
+        title: "Fall 2026 UF ACM Website",
         description: "The digital home for our community, designed and built by students.",
-        tech: ["Next.js", "Tailwind CSS", "TypeScript"],
-        image: "/projects/acm-website.png",
-        imageAlt: "currently no photo decided",
+        dates: "Fall 2026 – present",
+        tech: ["Next.js", "Tailwind CSS", "TypeScript", "Figma"],
+        images: [
+            {
+                src: "/projects/acm-website-fall-2026.jpg",
+                alt: "UF ACM homepage with the Association for Computing Machinery heading and blue-purple wave artwork.",
+            },
+            {
+                src: "/projects/acm-website-fall-2026-team.png",
+                alt: "Fall 2026 UF ACM website design team members gathered on a staircase.",
+            },
+        ],
         team: {
             leads: ["Alvin Cabe", "David Gonzalez"],
             members: ["Siddharth Bandaru", "Braydin Gadouas", "Sanjith Gopinath", "Rudra Tuljapurkar","Alona Virichenko","Bryce Williams"],
@@ -49,21 +63,75 @@ export const PROJECTS: Project[] = [
         tabLabel: "ACM Check-In",
         title: "ACM Check-In",
         description: "Making check-in at every club event simple.",
+        dates: "Spring 2026 – Fall 2026",
         tech: ["Next.js","Expo","Supabase","Clerk"],
-        image: "/projects/acm-checkin.png",
-        imageAlt: "currently no photo decided",
+        images: [
+            {
+                src: "/projects/acm-checkin.jpg",
+                alt: "ACM Check-In homepage showing event attendance tracking and a sample meeting roster.",
+            },
+            {
+                src: "/projects/acm-checkin-team.png",
+                alt: "ACM Check-In project team members gathered on a staircase.",
+            },
+        ],
         websiteHref: "https://checkin.uf-acm.org/",
         team: {
-            leads: ["Paolo Villanueva"],
-            members: ["Member Name", "Member Name", "Member Name", "Member Name"],
+            leads: ["Paulo Villanueva", "Alvin Cabe"],
+            members: [
+                "Jake Amaral (PM)",
+                "David Gonzalez",
+                "Luis Cortes",
+                "Lethanial Leveille",
+                "Nandana Praveen",
+                "Hitesh Katikaneni",
+                "Alex Zhao",
+                "Yaozhou Xiong",
+                "Jaedyn Petaway",
+            ],
         },
     },
-    { // Need to add website and team link if doing it
-        id: "student-projects",
-        tabLabel: "Student projects",
-        title: "Student projects",
-        description: "Side projects built by members, from hackathons to solo builds.",
-        image: "/projects/student-projects.png",
-        imageAlt: "currently no photo decided",
-    } 
+    {
+        id: "acm-connect",
+        tabLabel: "ACM Connect",
+        title: "ACM Connect",
+        description: "An internship notification solution for students, by students. Built in Spring 2025.",
+        dates: "Spring 2025",
+        tech: ["Next.js", "Python", "TypeScript", "Figma","Amazon AWS","Discord API", "React"],
+        images: [
+            {
+                src: "/projects/acm-connect.jpg",
+                alt: "ACM Connect homepage introducing its Discord bot for student internship notifications.",
+            },
+        ],
+        websiteHref: "https://acm-connect.vercel.app/",
+        team: {
+            leads: ["Jason Tenczar", "Alex Fisher"],
+            members: [
+                "Steve Sajeev",
+                "Tanmay Saxena",
+                "Devan Parekh",
+                "Mukul Vinoid",
+                "Jacob Frankel",
+            ],
+        },
+    },
+    {
+        id: "acm-website-fall-2024",
+        tabLabel: "Fall 2024 ACM Website Redesign",
+        title: "First UF ACM Website Redesign",
+        description: "The first UF ACM website redesign, built in Fall 2024.",
+        dates: "Fall 2024",
+        images: [
+            {
+                src: "/projects/acm-website-fall-2024.jpg",
+                alt: "Current UF ACM homepage with the Association for Computing Machinery heading and a blue-purple network graphic.",
+            },
+        ],
+        websiteHref: "https://uf-acm.com/",
+        team: {
+            leads: ["Jason Tenczar", "Alex Fisher"],
+            members: ["Alex Klein", "Kevin Newbold"],
+        },
+    },
 ];

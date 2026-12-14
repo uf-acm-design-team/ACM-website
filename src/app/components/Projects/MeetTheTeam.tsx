@@ -82,9 +82,9 @@ export default function MeetTheTeam({ projectId, team, labels }: MeetTheTeamProp
         ref={popoverRef}
         id={popoverId}
         style={{ marginLeft: shift }}
-        className={`absolute top-full left-1/2 z-30 mt-3 w-max max-w-[calc(100vw-2rem)] origin-top -translate-x-1/2 rounded-xl border border-border bg-background p-4 shadow-lg shadow-navy/10 transition-[opacity,translate,scale,display] transition-discrete duration-200 ease-out motion-reduce:transition-none starting:-translate-y-1 starting:scale-95 starting:opacity-0 ${isOpen ? "block" : "hidden -translate-y-1 scale-95 opacity-0"}`}
+        className={`absolute top-full left-1/2 z-30 mt-3 max-h-[min(60vh,32rem)] w-max max-w-[calc(100vw-2rem)] origin-top -translate-x-1/2 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-background p-4 shadow-lg shadow-navy/10 transition-[opacity,translate,scale,display] transition-discrete duration-200 ease-out motion-reduce:transition-none starting:-translate-y-1 starting:scale-95 starting:opacity-0 ${isOpen ? "block" : "hidden -translate-y-1 scale-95 opacity-0"}`}
       >
-        <div className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-x-6">
           <NameList heading={labels.leads} names={team.leads} />
           <div className="col-span-2 my-2 h-px bg-border" />
           <NameList heading={labels.members} names={team.members} />
@@ -105,7 +105,7 @@ function NameList({ heading, names }: { heading: string; names: string[] }) {
       <p className="col-span-2 mb-0.5 text-xs font-medium tracking-wide text-muted uppercase">{heading}</p>
       <ul className="contents">
         {names.map((name, index) => (
-          <li key={`${name}-${index}`} className="text-[15px] leading-[22px] text-navy">
+          <li key={`${name}-${index}`} className="min-w-0 break-words text-[15px] leading-[22px] text-navy">
             {name}
           </li>
         ))}
