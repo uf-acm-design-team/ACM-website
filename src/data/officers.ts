@@ -32,6 +32,7 @@ export const EXECUTIVE_BOARD: Officer[] = [
         role: "President",
         internship: "SWE Intern @ Datadog, Disney",
         image: "/officers/jason-tenczar.jpg",
+        linkedin: "https://www.linkedin.com/in/jasontenczar/",
     },
     {
         id: "sanjeev-kamath",
@@ -39,6 +40,7 @@ export const EXECUTIVE_BOARD: Officer[] = [
         role: "External VP",
         internship: "TPM Intern @ Google",
         image: "/officers/sanjeev-kamath.jpg",
+        linkedin: "https://www.linkedin.com/in/sanjeev-kamath/",
     },
     {
         id: "evan-warnock",
@@ -46,6 +48,7 @@ export const EXECUTIVE_BOARD: Officer[] = [
         role: "Internal VP",
         internship: "ML Intern @ NLP Logix",
         image: "/officers/evan-warnock.jpg",
+        linkedin: "https://www.linkedin.com/in/evan-warnock/",
     },
 ];
 
@@ -56,6 +59,7 @@ export const OPERATIONS_TEAM: Officer[] = [
         role: "Director of External Affairs",
         internship: "SWE Intern @ JPMorgan, L3Harris",
         image: "/officers/lincy-phipps.jpg",
+        linkedin: "https://www.linkedin.com/in/lincyphipps/",
     },
     {
         id: "harshil-rathod",
@@ -63,6 +67,7 @@ export const OPERATIONS_TEAM: Officer[] = [
         role: "Treasurer",
         internship: "SWE Intern @ IDEXX",
         image: "/officers/harshil-rathod.jpg",
+        linkedin: "https://www.linkedin.com/in/rathodharshil/",
     },
     {
         id: "ethan-ahmed",
@@ -70,6 +75,7 @@ export const OPERATIONS_TEAM: Officer[] = [
         role: "Secretary",
         internship: "SWE Intern @ FCI",
         image: "/officers/ethan-ahmed.jpg",
+        linkedin: "https://www.linkedin.com/in/ethan-ahmed/",
     },
 ];
 
@@ -89,6 +95,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Design Team Director",
         internship: "FDE Intern @ IBM",
         image: "/officers/alvin-cabe.jpg",
+        linkedin: "https://www.linkedin.com/in/alvin-cabe/",
         team: "design",
     },
     {
@@ -97,6 +104,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Design Team Director",
         internship: "SWE Intern @ Lockheed",
         image: "/officers/paolo-villanueva.jpg",
+        linkedin: "https://www.linkedin.com/in/anilovvillanueva/",
         team: "design",
     },
     {
@@ -105,6 +113,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Workshop Lead",
         internship: "SWE Intern @ Motorola",
         image: "/officers/julian-perez.jpg",
+        linkedin: "https://www.linkedin.com/in/julian-perez082/",
         team: "workshop",
     },
     {
@@ -113,6 +122,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Workshop Lead",
         internship: "Backend Engineer Intern @ Global Action Alliance",
         image: "/officers/guhan-sattanathan.jpg",
+        linkedin: "https://www.linkedin.com/in/guhan-sattanathan/",
         team: "workshop",
     },
     {
@@ -121,6 +131,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Social Lead",
         internship: "ML Research Assistant @ UF",
         image: "/officers/mikelangelo-mutti.jpg",
+        linkedin: "https://www.linkedin.com/in/mikelangelo-mutti/",
         team: "social",
     },
     {
@@ -129,6 +140,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Marketing Lead",
         internship: "CS @ UF",
         image: "/officers/ryan-tram.jpg",
+        linkedin: "https://www.linkedin.com/in/ryan~tram/",
         team: "marketing",
     },
     {
@@ -137,6 +149,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Marketing Lead",
         internship: "CS @ UF",
         image: "/officers/clara-anderson.jpg",
+        linkedin: "https://www.linkedin.com/in/clara-andersonn/",
         team: "marketing",
     },
     {
@@ -145,6 +158,7 @@ export const TEAM_OFFICERS: Officer[] = [
         role: "Social Lead",
         internship: "CpE @ UF",
         image: "/officers/max-fitzgerald.jpg",
+        linkedin: "https://www.linkedin.com/in/maxafitz/",
         team: "social",
     },
 ];
