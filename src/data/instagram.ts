@@ -11,6 +11,7 @@ export type InstagramPost = {
   alt: string;
   /** Image URL or static import. Undefined → the placeholder tile is rendered. */
   image?: string | StaticImageData;
+  fallbackImage?: string;
 };
 
 export type InstagramProfile = {
@@ -38,6 +39,7 @@ export type InstagramContent = {
 
 const PROFILE_URL = "https://www.instagram.com/uf.acm/";
 const REFRESH_SECONDS = 3600;
+const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 // Committed sample posts: shown when INSTAGRAM_FEED_URL isn't set or a build can't reach the Worker.
 // Photos live in public/instagram/samples/, newest first, each linking to its post.
@@ -126,6 +128,7 @@ function parsePosts(data: unknown): InstagramPost[] {
     href: post.href,
     alt: post.alt,
     image: isAllowedImage(post.image) ? post.image : undefined,
+    fallbackImage: SAFE_ID.test(post.id) ? `/instagram/snapshot/${post.id}.jpg` : undefined,
   }));
 }
 
