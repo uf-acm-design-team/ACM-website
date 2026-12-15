@@ -1,0 +1,10 @@
+name = "acm-instagram"
+main = "src/index.ts"
+compatibility_date = "2026-12-14"
+
+[[kv_namespaces]]
+binding = "INSTAGRAM"
+id = "local-placeholder"
+
+[triggers]
+crons = ["0 * * * *"]
