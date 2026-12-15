@@ -4,7 +4,7 @@ compatibility_date = "2026-12-14"
 
 [[kv_namespaces]]
 binding = "INSTAGRAM"
-id = "local-placeholder"
+id = "f2e2d5737ec5467f82b57817bbb160b7"
 
 [triggers]
 crons = ["0 * * * *"]
