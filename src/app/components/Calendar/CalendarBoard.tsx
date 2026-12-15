@@ -52,7 +52,13 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
   const [query, setQuery] = useState("");
 
   const visibleMonth = today ? startOfMonth(addMonths(parseISO(today), monthOffset)) : null;
-  const visibleEvents = filterEvents(events, activeFilter, query, today);
+  /* Upcoming only makes sense from today on, so past months hide it and fall back to All.
+     activeFilter keeps "upcoming", so stepping forward again brings the tab back. */
+  const isPastMonth = monthOffset < 0;
+  const shownFilters = isPastMonth ? filters.filter((filter) => filter.id !== "upcoming") : filters;
+  const currentFilter = isPastMonth && activeFilter === "upcoming" ? "all" : activeFilter;
+
+  const visibleEvents = filterEvents(events, currentFilter, query, today);
   const eventsByDay = groupEventsByDay(visibleEvents);
   const monthEvents = visibleMonth ? getEventsInMonth(visibleEvents, visibleMonth) : [];
 
@@ -83,8 +89,8 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
       </div>
 
       <CalendarToolbar
-        filters={filters}
-        activeFilter={activeFilter}
+        filters={shownFilters}
+        activeFilter={currentFilter}
         onFilterChange={setActiveFilter}
         query={query}
         onQueryChange={setQuery}
@@ -96,7 +102,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
           `${monthEvents.length} ${monthEvents.length === 1 ? labels.eventCountOne : labels.eventCountOther}`}
       </p>
 
-      {activeFilter === "upcoming" ? (
+      {currentFilter === "upcoming" ? (
         visibleMonth &&
         today && (
           <CalendarUpcomingList
