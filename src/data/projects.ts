@@ -4,7 +4,7 @@ export type Project = {
     title: string; 
     description: string;
     tech?: string[];
-    image: string;
+    image?: string;
     imageAlt: string;
     websiteHref?: string;
     team?: ProjectTeam;
@@ -37,8 +37,8 @@ export const PROJECTS: Project[] = [
         title: "UF ACM Website",
         description: "The digital home for our community, designed and built by students.",
         tech: ["Next.js", "Tailwind CSS", "TypeScript"],
-        image: "/projects/acm-website.png",
-        imageAlt: "currently no photo decided",
+        image: "/projects/acm-website.jpg",
+        imageAlt: "The UF ACM website design team smiling together on a staircase",
         team: {
             leads: ["Alvin Cabe", "David Gonzalez"],
             members: ["Siddharth Bandaru", "Braydin Gadouas", "Sanjith Gopinath", "Rudra Tuljapurkar","Alona Virichenko","Bryce Williams"],
@@ -50,7 +50,7 @@ export const PROJECTS: Project[] = [
         title: "ACM Check-In",
         description: "Making check-in at every club event simple.",
         tech: ["Next.js","Expo","Supabase","Clerk"],
-        image: "/projects/acm-checkin.png",
+        image: "/projects/acm-checkin.jpg",
         imageAlt: "currently no photo decided",
         websiteHref: "https://checkin.uf-acm.org/",
         team: {
@@ -63,7 +63,6 @@ export const PROJECTS: Project[] = [
         tabLabel: "Student projects",
         title: "Student projects",
         description: "Side projects built by members, from hackathons to solo builds.",
-        image: "/projects/student-projects.png",
         imageAlt: "currently no photo decided",
     } 
 ];

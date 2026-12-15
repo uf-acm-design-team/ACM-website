@@ -21,8 +21,18 @@ export default function ProjectPanel({ project, teamLabels }: ProjectPanelProps)
         <p className="text-base text-muted lg:text-lg">{project.description}</p>
       </div>
 
-      <div className="flex aspect-[3/2] w-full items-center justify-center self-center rounded-xl border border-border bg-surface-tint md:aspect-[2/1] lg:col-start-1 lg:row-span-full lg:row-start-1 lg:aspect-[732/438]">
-        <p className="text-muted">Placeholder image</p> {/* TODO: real image */}
+      <div className="relative flex aspect-[3/2] w-full items-center justify-center self-center overflow-hidden rounded-xl border border-border bg-surface-tint md:aspect-[2/1] lg:col-start-1 lg:row-span-full lg:row-start-1 lg:aspect-[732/438]">
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={project.imageAlt}
+            fill
+            sizes="(min-width: 1024px) 732px, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          <p className="text-muted">Placeholder image</p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-5 lg:col-start-2 lg:row-start-3 lg:gap-y-4">
