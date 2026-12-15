@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { addMonths, format, parseISO, startOfMonth, isSameMonth } from "date-fns";
 import type { CalendarLabels, CalendarFilter, CalendarEvent, CalendarEventType } from "@/data/calendar";
 import CalendarToolbar from "./CalendarToolbar";
 import CalendarUpcomingList from "./CalendarUpcomingList";
 import DayCard from "./DayCard";
+import DayDetailPanel, { PANEL_TRANSITION_NAME } from "./DayDetailPanel";
 import {
   filterEvents,
   getEventsInMonth,
@@ -50,11 +52,56 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
   const [monthOffset, setMonthOffset] = useState(0);
   const [activeFilter, setActiveFilter] = useState<CalendarFilter["id"]>("all");
   const [query, setQuery] = useState("");
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
 
   const visibleMonth = today ? startOfMonth(addMonths(parseISO(today), monthOffset)) : null;
   const visibleEvents = filterEvents(events, activeFilter, query, today);
   const eventsByDay = groupEventsByDay(visibleEvents);
   const monthEvents = visibleMonth ? getEventsInMonth(visibleEvents, visibleMonth) : [];
+
+  /* Opening and closing run inside a View Transition, so the day card and the panel morph into each other.
+     Browsers without it, or visitors who prefer reduced motion, just get an instant swap. */
+  function canMorph() {
+    return (
+      typeof document.startViewTransition === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function openDay(key: string, opener: HTMLButtonElement) {
+    openerRef.current = opener;
+    const card = opener.closest("li");
+
+    if (!card || !canMorph()) {
+      setSelectedKey(key);
+      return;
+    }
+
+    card.style.setProperty("view-transition-name", PANEL_TRANSITION_NAME);
+    document.startViewTransition(() => {
+      card.style.removeProperty("view-transition-name");
+      flushSync(() => setSelectedKey(key));
+    });
+  }
+
+  function closeDay() {
+    const opener = openerRef.current;
+    const card = opener?.closest("li") ?? null;
+
+    if (!opener || !card || !canMorph()) {
+      flushSync(() => setSelectedKey(null));
+      opener?.focus({ preventScroll: true });
+      return;
+    }
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setSelectedKey(null));
+      card.style.setProperty("view-transition-name", PANEL_TRANSITION_NAME);
+      opener.focus({ preventScroll: true });
+    });
+    transition.finished.finally(() => card.style.removeProperty("view-transition-name"));
+  }
 
   return (
     <section className="flex flex-col gap-6">
@@ -134,12 +181,23 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
                     isToday={key === today}
                     labels={labels}
                     typeLabels={typeLabels}
+                    onOpen={openDay}
                   />
                 );
               })}
             </ol>
           )}
         </div>
+      )}
+
+      {selectedKey && (
+        <DayDetailPanel
+          day={parseISO(selectedKey)}
+          events={eventsByDay.get(selectedKey) ?? []}
+          labels={labels}
+          typeLabels={typeLabels}
+          onClose={closeDay}
+        />
       )}
     </section>
   );
