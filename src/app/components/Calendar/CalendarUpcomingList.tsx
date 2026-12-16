@@ -53,8 +53,8 @@ export default function CalendarUpcomingList({
                   {format(start, "EEEE, MMMM d")}
                   {isToday && `, ${labels.today}`}
                 </span>
-                <span className="truncate font-display text-[26px] font-medium">{event.title}</span>
-                <span className="text-[15px] text-muted">{meta}</span>
+                <span className="truncate font-display text-[26px] font-medium leading-[1.35]">{event.title}</span>
+                <span className="text-[17px] text-muted">{meta}</span>
               </span>
               <span className="w-40 shrink-0 text-[15px] text-muted">
                 {event.eventType ? typeLabels[event.eventType] : ""}

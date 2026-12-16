@@ -143,52 +143,54 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
           `${monthEvents.length} ${monthEvents.length === 1 ? labels.eventCountOne : labels.eventCountOther}`}
       </p>
 
-      {activeFilter === "upcoming" ? (
-        visibleMonth &&
-        today && (
-          <CalendarUpcomingList
-            events={getNextEvents(monthEvents)}
-            today={today}
-            checkInHref={checkInHref}
-            labels={labels}
-            typeLabels={typeLabels}
-          />
-        )
-      ) : (
-        <div className="flex flex-col gap-2">
-          <div
-            aria-hidden="true"
-            className="grid h-11 grid-cols-7 items-center gap-2 text-center text-[13px] font-medium text-muted"
-          >
-            {getWeekdayNames().map((name) => (
-              <p key={name}>{name}</p>
-            ))}
+      <div className="-mx-3 rounded-2xl border border-border bg-background p-3 shadow-lg shadow-navy/10 md:-mx-5 md:p-5 md:pt-3 lg:-mx-8 lg:p-8 lg:pt-3">
+        {activeFilter === "upcoming" ? (
+          visibleMonth &&
+          today && (
+            <CalendarUpcomingList
+              events={getNextEvents(monthEvents)}
+              today={today}
+              checkInHref={checkInHref}
+              labels={labels}
+              typeLabels={typeLabels}
+            />
+          )
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div
+              aria-hidden="true"
+              className="grid h-11 grid-cols-7 items-center gap-2 text-center text-base font-medium text-muted"
+            >
+              {getWeekdayNames().map((name) => (
+                <p key={name}>{name}</p>
+              ))}
+            </div>
+
+            {visibleMonth && (
+              <ol role="list" className="grid grid-cols-7 gap-2">
+                {getMonthDays(visibleMonth).map((day) => {
+                  const key = toDateKey(day);
+                  const dayEvents = eventsByDay.get(key) ?? [];
+                  const inMonth = isSameMonth(day, visibleMonth);
+
+                  return (
+                    <DayCard
+                      key={key}
+                      day={day}
+                      events={inMonth ? dayEvents : []}
+                      inMonth={inMonth}
+                      isToday={key === today}
+                      labels={labels}
+                      typeLabels={typeLabels}
+                      onOpen={openDay}
+                    />
+                  );
+                })}
+              </ol>
+            )}
           </div>
-
-          {visibleMonth && (
-            <ol role="list" className="grid grid-cols-7 gap-2">
-              {getMonthDays(visibleMonth).map((day) => {
-                const key = toDateKey(day);
-                const dayEvents = eventsByDay.get(key) ?? [];
-                const inMonth = isSameMonth(day, visibleMonth);
-
-                return (
-                  <DayCard
-                    key={key}
-                    day={day}
-                    events={inMonth ? dayEvents : []}
-                    inMonth={inMonth}
-                    isToday={key === today}
-                    labels={labels}
-                    typeLabels={typeLabels}
-                    onOpen={openDay}
-                  />
-                );
-              })}
-            </ol>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       {selectedKey && (
         <DayDetailPanel

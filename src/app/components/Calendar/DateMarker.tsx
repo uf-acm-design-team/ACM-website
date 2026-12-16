@@ -75,6 +75,7 @@ export default function DateMarker({ children }: { children: ReactNode }) {
             <stop offset="0.94" stopColor="white" />
             <stop offset="1" stopColor="black" />
           </linearGradient>
+          {/* 175ms start delay on the streak: I tested it and this is the speed I like */}
           <mask id="marker-reveal" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="60">
             <rect
               x="-40"
@@ -82,7 +83,7 @@ export default function DateMarker({ children }: { children: ReactNode }) {
               width="160"
               height="60"
               fill="url(#marker-reveal-fade)"
-              className="animate-[marker-reveal_650ms_cubic-bezier(0.65,0,0.35,1)_350ms_both] motion-reduce:animate-none"
+              className="animate-[marker-reveal_650ms_cubic-bezier(0.65,0,0.35,1)_175ms_both] motion-reduce:animate-none"
             />
           </mask>
           {/* the spot gets the same wobble and grain as the line, but not the dry patches, so it never fades out */}
