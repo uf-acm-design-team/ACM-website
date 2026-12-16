@@ -61,7 +61,7 @@ export default function Projects({ projects, heading, subtitle, teamLabels }: Pr
       </div>
 
       <div className="group/folder @container">
-        <div className="overflow-x-auto overscroll-x-contain">
+        <div className="max-md:-mb-0.5 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:pb-0.5 max-md:[scrollbar-width:none]">
           <div
             role="tablist"
             aria-label="Projects"
