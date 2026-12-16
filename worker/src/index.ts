@@ -1,6 +1,7 @@
 import { refreshFeed, FEED_KEY } from "./feed";
 
 const HOURLY = "0 * * * *";
+const DAILY = "15 9 * * *";
 
 export default {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -26,6 +27,16 @@ export default {
     async scheduled(controller: ScheduledController, env: Env): Promise<void> {
         if (controller.cron === HOURLY) {
           await refreshFeed(env);
+        }
+        if (controller.cron === DAILY) {
+          try {
+            const res = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" }); 
+            if (!res.ok) {
+              console.error(`deploy hook failed with status ${res.status}`);
+            }
+          } catch (error) {
+            console.error(`deploy hook request failed: ${error}`);
+          }
         }
     },
   } satisfies ExportedHandler<Env>;
