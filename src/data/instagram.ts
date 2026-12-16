@@ -11,6 +11,7 @@ export type InstagramPost = {
   alt: string;
   /** Image URL or static import. Undefined → the placeholder tile is rendered. */
   image?: string | StaticImageData;
+  /** Build-time snapshot copy, tried if `image` fails to load. */
   fallbackImage?: string;
 };
 
@@ -39,6 +40,7 @@ export type InstagramContent = {
 
 const PROFILE_URL = "https://www.instagram.com/uf.acm/";
 const REFRESH_SECONDS = 3600;
+// Must match SAFE_ID in scripts/instagram-snapshot.mjs.
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 // Committed sample posts: shown when INSTAGRAM_FEED_URL isn't set or a build can't reach the Worker.

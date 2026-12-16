@@ -5,6 +5,7 @@ so tiles can fall back to them if Instagram's links expire. Never fails the buil
 import { mkdir, rm, writeFile } from "node:fs/promises";
 
 const SNAPSHOT_DIR = "public/instagram/snapshot";
+// Must match SAFE_ID in src/data/instagram.ts.
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 async function main() {
