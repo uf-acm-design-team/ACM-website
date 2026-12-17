@@ -35,7 +35,7 @@ function NavigationLink({ link, onClick }: { link: SiteLink; onClick?: () => voi
     <a
       href={link.href}
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-sm text-base font-medium leading-6 text-muted transition-colors duration-200 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none"
+      className="hover-lift inline-flex items-center gap-1.5 rounded-sm text-base font-medium leading-6 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none"
     >
       <span>{link.label}</span>
       {link.externalStyle && <span aria-hidden="true">↗</span>}
@@ -116,7 +116,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
         <a
           href={brand.href}
           aria-label={brand.accessibleLabel}
-          className="col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
+          className="hover-lift col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
         >
           <Image
             src={acmFish}
@@ -134,7 +134,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
           href={checkInLink.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="col-start-3 row-start-1 inline-flex items-center justify-center justify-self-end rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium leading-[21px] text-navy transition-colors duration-200 hover:bg-surface-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none md:h-11 md:w-36 md:gap-2.5 md:px-5 md:text-base md:leading-6"
+          className="hover-lift col-start-3 row-start-1 inline-flex items-center justify-center justify-self-end rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium leading-[21px] text-navy hover:bg-surface-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none md:h-11 md:w-36 md:gap-2.5 md:px-5 md:text-base md:leading-6"
         >
           <span className="md:flex-1">{checkInLink.label}</span>
           <span className="hidden md:block"><BroadcastIcon /></span>
