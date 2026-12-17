@@ -13,6 +13,8 @@ export type Project = {
 export type ProjectImage = {
     src: string;
     alt: string;
+    /** An 8s muted MP4 loop of the site's own animation, played over the screenshot. */
+    loop?: string;
 };
 
 export type ProjectTeam = {
@@ -47,10 +49,7 @@ export const PROJECTS: Project[] = [
             {
                 src: "/projects/acm-website-fall-2026.jpg",
                 alt: "UF ACM homepage with the Association for Computing Machinery heading and blue-purple wave artwork.",
-            },
-            {
-                src: "/projects/acm-website-fall-2026-team.png",
-                alt: "Fall 2026 UF ACM website design team members gathered on a staircase.",
+                loop: "/projects/acm-website-fall-2026.mp4",
             },
         ],
         team: {
@@ -69,10 +68,6 @@ export const PROJECTS: Project[] = [
             {
                 src: "/projects/acm-checkin.jpg",
                 alt: "ACM Check-In homepage showing event attendance tracking and a sample meeting roster.",
-            },
-            {
-                src: "/projects/acm-checkin-team.png",
-                alt: "ACM Check-In project team members gathered on a staircase.",
             },
         ],
         websiteHref: "https://checkin.uf-acm.org/",
@@ -126,6 +121,7 @@ export const PROJECTS: Project[] = [
             {
                 src: "/projects/acm-website-fall-2024.jpg",
                 alt: "Current UF ACM homepage with the Association for Computing Machinery heading and a blue-purple network graphic.",
+                loop: "/projects/acm-website-fall-2024.mp4",
             },
         ],
         websiteHref: "https://uf-acm.com/",

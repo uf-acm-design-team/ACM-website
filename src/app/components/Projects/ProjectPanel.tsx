@@ -5,6 +5,7 @@ import type { Project, TeamLabels } from "@/data/projects";
 import Image from "next/image";
 import ArrowIcon from "./ArrowIcon";
 import MeetTheTeam from "./MeetTheTeam";
+import ProjectLoop from "./ProjectLoop";
 
 type ProjectPanelProps = {
   project: Project;
@@ -33,15 +34,18 @@ export default function ProjectPanel({ project, teamLabels }: ProjectPanelProps)
           <p className="text-base text-muted lg:text-lg">{project.description}</p>
         </div>
 
-        <div className="relative flex aspect-[3/2] w-full items-center justify-center self-center overflow-hidden rounded-xl border border-border bg-surface-tint md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-[2/1] lg:row-span-full lg:row-start-1 lg:aspect-[732/438]">
+        <div className="relative flex aspect-video w-full items-center justify-center self-center overflow-hidden rounded-xl border border-border bg-surface-tint md:col-start-1 md:row-span-2 md:row-start-1 lg:row-span-full lg:row-start-1">
           {activeImage ? (
-            <Image
-              src={activeImage.src}
-              alt={activeImage.alt}
-              fill
-              sizes="(min-width: 1440px) 732px, (min-width: 1024px) 55vw, 100vw"
-              className="object-contain"
-            />
+            <>
+              <Image
+                src={activeImage.src}
+                alt={activeImage.alt}
+                fill
+                sizes="(min-width: 1440px) 732px, (min-width: 1024px) 55vw, 100vw"
+                className="object-cover"
+              />
+              {activeImage.loop && <ProjectLoop key={activeImage.loop} src={activeImage.loop} />}
+            </>
           ) : (
             <p className="text-muted">Placeholder image</p>
           )}
