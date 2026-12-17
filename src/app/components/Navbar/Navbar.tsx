@@ -176,5 +176,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
 }
 
 export default function Navbar() {
-  return <NavbarContent brand={SITE_BRAND} links={NAVBAR_LINKS} checkInLink={CHECK_IN_LINK} />;
+  // Hidden links stay in the data; they're skipped on desktop and in the mobile menu.
+  const visibleLinks = NAVBAR_LINKS.filter((link) => !link.hidden);
+  return <NavbarContent brand={SITE_BRAND} links={visibleLinks} checkInLink={CHECK_IN_LINK} />;
 }
