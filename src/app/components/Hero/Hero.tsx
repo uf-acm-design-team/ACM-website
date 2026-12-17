@@ -1,5 +1,6 @@
 import { HERO, type HeroButton, type HeroContent } from "@/data/hero";
 import Image from "next/image";
+import ArrowIcon from "./ArrowIcon";
 import HeroOcean from "./HeroOcean";
 import "./hero.css";
 
@@ -19,22 +20,6 @@ const buttonVariants: Record<HeroButton["variant"], string> = {
   secondary:
     "h-14 w-full sm:w-[264px] justify-center px-6 py-4 border-[1.5px] border-border bg-surface text-navy",
 };
-
-function ArrowIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="0.9"
-      aria-hidden="true"
-    >
-      <path d="M4 10L10 4M5 4h5v5" />
-    </svg>
-  );
-}
 
 export default function Hero({ content = HERO }: HeroProps) {
   const { titleLines, tagline, buttons } = content;

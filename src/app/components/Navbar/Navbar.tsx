@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import acmFish from "./acm-fish.svg";
+import ArrowIcon from "../Hero/ArrowIcon";
 import {
   CHECK_IN_LINK,
   NAVBAR_LABELS,
@@ -38,7 +39,7 @@ function NavigationLink({ link, onClick }: { link: SiteLink; onClick?: () => voi
       className="inline-flex items-center gap-1.5 rounded-sm text-base font-medium leading-6 text-muted transition-colors duration-200 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none"
     >
       <span>{link.label}</span>
-      {link.externalStyle && <span aria-hidden="true">↗</span>}
+      {link.externalStyle && <ArrowIcon />}
     </a>
   );
 }
