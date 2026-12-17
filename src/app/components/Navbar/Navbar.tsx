@@ -116,7 +116,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
         <a
           href={brand.href}
           aria-label={brand.accessibleLabel}
-          className="hover-lift col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
+          className="col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
         >
           <Image
             src={acmFish}
