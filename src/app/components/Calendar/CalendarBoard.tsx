@@ -118,6 +118,17 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
             ))}
           </div>
 
+          {/* Today's date is only known in the browser, so the server HTML has no month yet.
+              Reserve the space with five rows of empty cards (the usual month) so the grid
+              doesn't push the page down when it appears (Lighthouse layout shift). */}
+          {!visibleMonth && (
+            <div aria-hidden="true" className="grid grid-cols-7 gap-2">
+              {Array.from({ length: 35 }, (_, index) => (
+                <div key={index} className="h-36 rounded-xl border border-border bg-surface" />
+              ))}
+            </div>
+          )}
+
           {visibleMonth && (
             <ol role="list" className="grid grid-cols-7 gap-2">
               {getMonthDays(visibleMonth).map((day) => {
