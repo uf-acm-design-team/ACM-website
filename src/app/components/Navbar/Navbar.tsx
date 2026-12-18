@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import acmFish from "./acm-fish.svg";
+import "./navbar.css";
 import {
   CHECK_IN_LINK,
   NAVBAR_LABELS,
@@ -10,6 +11,7 @@ import {
   SITE_BRAND,
   type SiteLink,
 } from "@/data/site";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 
 function BroadcastIcon() {
   return (
@@ -35,10 +37,10 @@ function NavigationLink({ link, onClick }: { link: SiteLink; onClick?: () => voi
     <a
       href={link.href}
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-sm text-base font-medium leading-6 text-muted transition-colors duration-200 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none"
+      className="hover-lift inline-flex items-center gap-1.5 rounded-sm text-base font-medium leading-6 text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none"
     >
       <span>{link.label}</span>
-      {link.externalStyle && <span aria-hidden="true">↗</span>}
+      {link.externalStyle && <ExternalArrowIcon />}
     </a>
   );
 }
@@ -105,7 +107,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
       />
       <nav
         aria-label="Primary navigation"
-        className={`relative z-10 mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 transition-[height] duration-300 ease-out motion-reduce:transition-none sm:px-8 md:static md:z-auto lg:px-20 ${
+        className={`relative z-10 mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-5 motion-safe:animate-[navbar-enter_1100ms_cubic-bezier(0.16,1,0.3,1)_backwards] transition-[height] duration-300 ease-out motion-reduce:transition-none sm:px-8 md:static md:z-auto lg:px-20 ${
           isScrolled ? "h-[72px]" : "h-[72px] md:h-24"
         }`}
       >
@@ -116,14 +118,14 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
         <a
           href={brand.href}
           aria-label={brand.accessibleLabel}
-          className="col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
+          className="group col-start-2 row-start-1 inline-flex items-center gap-2 justify-self-center rounded-sm text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 md:gap-3"
         >
           <Image
             src={acmFish}
             alt=""
             width={76}
             height={31}
-            className={`h-[17px] w-auto transition-[height] duration-300 ease-out motion-reduce:transition-none ${isScrolled ? "md:h-[19px]" : "md:h-[30px]"}`}
+            className={`h-[17px] w-auto transition-[height] duration-300 ease-out motion-reduce:transition-none motion-safe:group-hover:animate-[fish-wiggle_600ms_ease-in-out] motion-safe:group-focus-visible:animate-[fish-wiggle_600ms_ease-in-out] ${isScrolled ? "md:h-[19px]" : "md:h-[30px]"}`}
           />
           <span className={`font-display text-[27px] font-medium leading-[31px] transition-[font-size,line-height] duration-300 ease-out motion-reduce:transition-none ${isScrolled ? "md:text-[25px] md:leading-8" : "md:text-[40px] md:leading-[48px]"}`}>
             {brand.name}
@@ -134,7 +136,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
           href={checkInLink.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="col-start-3 row-start-1 inline-flex items-center justify-center justify-self-end rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium leading-[21px] text-navy transition-colors duration-200 hover:bg-surface-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none md:h-11 md:w-36 md:gap-2.5 md:px-5 md:text-base md:leading-6"
+          className="hover-lift col-start-3 row-start-1 inline-flex items-center justify-center justify-self-end rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-medium leading-[21px] text-navy hover:bg-surface-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none md:h-11 md:w-36 md:gap-2.5 md:px-5 md:text-base md:leading-6"
         >
           <span className="md:flex-1">{checkInLink.label}</span>
           <span className="hidden md:block"><BroadcastIcon /></span>
@@ -176,5 +178,7 @@ function NavbarContent({ brand, links, checkInLink }: NavbarContentProps) {
 }
 
 export default function Navbar() {
-  return <NavbarContent brand={SITE_BRAND} links={NAVBAR_LINKS} checkInLink={CHECK_IN_LINK} />;
+  // Hidden links stay in the data; they're skipped on desktop and in the mobile menu.
+  const visibleLinks = NAVBAR_LINKS.filter((link) => !link.hidden);
+  return <NavbarContent brand={SITE_BRAND} links={visibleLinks} checkInLink={CHECK_IN_LINK} />;
 }

@@ -1,5 +1,6 @@
 import { HERO, type HeroButton, type HeroContent } from "@/data/hero";
 import Image from "next/image";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import HeroOcean from "./HeroOcean";
 import "./hero.css";
 
@@ -11,7 +12,10 @@ type HeroProps = {
 const rise =
   "motion-safe:animate-[hero-drop_1400ms_cubic-bezier(0.16,1,0.3,1)_both] motion-safe:will-change-[transform,opacity,filter]";
 
-const baseButton = "inline-flex items-center gap-4 rounded-sm font-sans text-base font-medium";
+// Hover: the shared hover-lift from globals.css (small lift + soft shadow, UAWR2-100).
+// Focus: the same accent outline as the site's other buttons.
+const baseButton =
+  "hover-lift inline-flex items-center gap-4 rounded-sm font-sans text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
 // Design widths from sm up; on phones the buttons stack and fill the row.
 const buttonVariants: Record<HeroButton["variant"], string> = {
@@ -20,27 +24,11 @@ const buttonVariants: Record<HeroButton["variant"], string> = {
     "h-14 w-full sm:w-[264px] justify-center px-6 py-4 border-[1.5px] border-border bg-surface text-navy",
 };
 
-function ArrowIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="0.9"
-      aria-hidden="true"
-    >
-      <path d="M4 10L10 4M5 4h5v5" />
-    </svg>
-  );
-}
-
 export default function Hero({ content = HERO }: HeroProps) {
   const { titleLines, tagline, buttons } = content;
 
   return (
-    <section className="relative isolate flex min-h-[125vh] flex-col items-center justify-start overflow-hidden px-4 pt-[22vh] text-center">
+    <section className="relative isolate flex min-h-[125vh] flex-col items-center justify-start overflow-hidden px-4 pt-16 sm:pt-[22vh] text-center">
       <div
         aria-hidden="true"
         data-hero-wave
@@ -91,7 +79,7 @@ export default function Hero({ content = HERO }: HeroProps) {
             className={`${baseButton} ${buttonVariants[button.variant]}`}
           >
             {button.label}
-            <ArrowIcon />
+            <ExternalArrowIcon />
           </a>
         ))}
       </div>

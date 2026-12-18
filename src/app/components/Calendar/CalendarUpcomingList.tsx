@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { UPCOMING_COUNT, type CalendarEvent, type CalendarEventType, type CalendarLabels } from "@/data/calendar";
 import { formatEventTime, toDateKey } from "./calendarGrid";
-import ExternalArrowIcon from "./ExternalArrowIcon";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import PinIcon from "./PinIcon";
 
 type CalendarUpcomingListProps = {
@@ -19,9 +19,9 @@ type CalendarUpcomingListProps = {
 };
 
 const PLACEHOLDER_ROWS = [
-  { opacity: "opacity-90", title: "w-[300px]", meta: "w-[210px]", category: "w-[72px]" },
-  { opacity: "opacity-70", title: "w-[240px]", meta: "w-[190px]", category: "w-[56px]" },
-  { opacity: "opacity-50", title: "w-[330px]", meta: "w-[230px]", category: "w-[72px]" },
+  { bar: "bg-border/45", title: "w-[300px]", meta: "w-[210px]", category: "w-[72px]" },
+  { bar: "bg-border/35", title: "w-[240px]", meta: "w-[190px]", category: "w-[56px]" },
+  { bar: "bg-border/25", title: "w-[330px]", meta: "w-[230px]", category: "w-[72px]" },
 ];
 
 const ROW_CLASS =
@@ -51,6 +51,10 @@ export default function CalendarUpcomingList({
   showPlaceholders = true,
   emptyDay,
 }: CalendarUpcomingListProps) {
+  const placeholderRows = showPlaceholders
+    ? PLACEHOLDER_ROWS.slice(0, Math.max(0, UPCOMING_COUNT - events.length))
+    : [];
+
   return (
     <div className="flex flex-col border-b border-border">
       <p className="pt-2 pb-3 text-sm text-muted md:pb-4 md:text-[15px]">{caption}</p>
@@ -132,23 +136,24 @@ export default function CalendarUpcomingList({
         </div>
       )}
 
-      {showPlaceholders &&
-        PLACEHOLDER_ROWS.slice(0, Math.max(0, UPCOMING_COUNT - events.length)).map((row, index) => (
-          <div key={index} className={`${ROW_CLASS} ${row.opacity}`}>
-            <span className={`${NUMBER_COLUMN} md:py-2`} aria-hidden="true">
-              <span className="block size-10 rounded-xl bg-border/50 md:h-[52px] md:w-[76px]" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-2.5 md:gap-3">
-              {index === 0 && <span className="text-[15px] text-muted">{labels.moreSoon}</span>}
-              <span aria-hidden="true" className={`block h-[18px] max-w-full rounded-full bg-border/50 ${row.title}`} />
-              <span aria-hidden="true" className={`block h-3 max-w-full rounded-full bg-border/50 ${row.meta}`} />
-            </span>
-            <span className={TYPE_COLUMN} aria-hidden="true">
-              <span className={`block h-3 rounded-full bg-border/50 ${row.category}`} />
-            </span>
-            <span className="hidden size-3.5 shrink-0 md:block" />
-          </div>
-        ))}
+      {placeholderRows.map((row, index) => (
+        <div key={index} className={ROW_CLASS}>
+          <span className={`${NUMBER_COLUMN} md:py-2`} aria-hidden="true">
+            <span className={`block size-10 rounded-xl md:h-[52px] md:w-[76px] ${row.bar}`} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-2.5 md:gap-3">
+            {index === placeholderRows.length - 1 && (
+              <span className="text-[15px] text-muted">{labels.moreSoon}</span>
+            )}
+            <span aria-hidden="true" className={`block h-[18px] max-w-full rounded-full ${row.bar} ${row.title}`} />
+            <span aria-hidden="true" className={`block h-3 max-w-full rounded-full ${row.bar} ${row.meta}`} />
+          </span>
+          <span className={TYPE_COLUMN} aria-hidden="true">
+            <span className={`block h-3 rounded-full ${row.bar} ${row.category}`} />
+          </span>
+          <span className="hidden size-3.5 shrink-0 md:block" />
+        </div>
+      ))}
     </div>
   );
 }
