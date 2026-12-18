@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import {
+  FISH_BODY as BODY,
+  FISH_BODY_YAW as BODY_YAW,
+  FISH_TAIL as TAIL,
+  FISH_TAIL_PIVOT_X as TAIL_PIVOT_X,
+  FISH_TAIL_SWING as TAIL_SWING,
+  FISH_VIEW,
+} from "@/app/components/Fish/AcmFish";
 
 /*
  * Ambient motion layer for the hero. It does not draw any background of its
@@ -50,16 +58,8 @@ const FISH_DEPTH = 0.15; // fraction of the band below its top edge
 const VB = { x: -300, y: -300, w: 2624, h: 1591 };
 const MIN_BOX_WIDTH = 1.68; // wave box min width relative to hero width (min-w-[168%])
 
-// ACM fish model, mirrored to face right (direction of travel). Body: a lens
-// of two equal circular arcs with a softly rounded nose. Tail: two arcs of the
-// same radius plus a straight back edge, with its two outer corners rounded,
-// touching the body at a single point (-4.84, 0). 24 units long, centred.
-const BODY =
-  "M11.57-0.67A9.74 9.74 0 0 0-4.84 0A9.74 9.74 0 0 0 11.57 0.67Q12 0 11.57-0.67Z";
-const TAIL =
-  "M-4.84 0A9.74 9.74 0 0 0-11.28-4.64Q-11.96-4.76-11.72-4.1L-9.15 3.09Q-8.91 3.75-8.3 3.42A9.74 9.74 0 0 0-4.84 0Z";
-const FISH_VIEW = { x: -12.5, y: -5.5, w: 25, h: 11 }; // viewBox around body + tail
-const TAIL_PIVOT_X = -4.84;
+// The fish model (shape, tail joint, wag angles) lives in ../Fish/AcmFish, shared
+// with the About bowl. Everything below is tuned to the Hero wave.
 const TAIL_TIP_X = -11; // where the wake curls are released, in fish units
 const HALF_LENGTH = 12; // fish units
 const HALF_HEIGHT = 4.9; // fish units
@@ -131,8 +131,6 @@ const GLIDE_TIME = [1, 1.5]; // s of coasting afterwards
 const MODE_BEAT = [1, 2.2, 0.5]; // tail-beat rate multiplier: cruise, burst, glide
 const MODE_AMP = [1, 1.4, 0.3]; // tail swing multiplier: cruise, burst, glide
 const MODE_SURGE = [0, 6, 6]; // px pushed ahead of its spot: cruise, burst, glide
-const TAIL_SWING = 8; // degrees at cruise
-const BODY_YAW = 2.5; // degrees the head sways, opposite the tail
 const MAX_VEER = 0.6; // rad the heading may turn away from the path to follow actual motion
 
 // Underwater wake: each tail swing releases one soft curl from the tail tip,
