@@ -14,8 +14,8 @@ export default function CalendarHeader({ eyebrow, heading, subtitle }: CalendarH
             {eyebrow}
           </p>
           <div className="flex flex-col gap-2">
-            <h1 className="text-5xl leading-[1.25]">{heading}</h1>
-            <p className="text-lg leading-[30px] text-muted">{subtitle}</p>
+            <h1 className="text-[32px] leading-[1.2] md:text-5xl md:leading-[1.25]">{heading}</h1>
+            <p className="text-base leading-6 text-muted md:text-lg md:leading-[30px]">{subtitle}</p>
           </div>
           <hr className="border-border" />
         </header>
