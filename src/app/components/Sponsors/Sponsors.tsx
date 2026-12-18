@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import { useEffect, useRef, useState } from "react";
 
 export type SponsorLogo = {
@@ -79,7 +80,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
   const actionContent = (
     <>
       <span className="whitespace-nowrap">{action.label}</span>
-      <Image src="/sponsors/arrow-navy.svg" alt="" width={20} height={20} className="shrink-0" />
+      <ExternalArrowIcon />
     </>
   );
   const activeName = hovered ?? focused;
@@ -93,7 +94,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
           <p className="text-base leading-6 text-muted">{description}</p>
         </div>
         {action.href ? (
-          <a href={action.href} className={`${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
+          <a href={action.href} className={`hover-lift ${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
         ) : (
           <button type="button" disabled className={`${actionClassName} cursor-not-allowed`}>{actionContent}</button>
         )}

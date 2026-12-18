@@ -1,4 +1,16 @@
 import type { SponsorsProps } from "@/app/components/Sponsors/Sponsors";
+import { DISCORD_URL } from "@/data/content";
+
+// Placeholder for /sponsors until the full page launches in spring.
+export const SPONSORS_PAGE = {
+  eyebrow: "Sponsors",
+  heading: "Sponsors Page Coming Soon",
+  body: "We're putting together sponsorship details for the spring. Interested in supporting UF ACM in the meantime? Reach out to the officer board and we'll get back to you.",
+  contact: {
+    label: "Message us on Discord",
+    href: DISCORD_URL,
+  },
+};
 
 export const SPONSORS_SECTION: SponsorsProps = {
   heading: "Sponsors",

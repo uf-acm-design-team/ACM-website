@@ -93,7 +93,7 @@ export default function Instagram({ content }: InstagramProps) {
             href={profile.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-instagram px-5 font-sans text-base leading-6 font-medium text-white sm:w-28 sm:px-0"
+            className="hover-lift inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-instagram px-5 font-sans text-base leading-6 font-medium text-white sm:w-28 sm:px-0"
           >
             {followLabel}
           </a>
