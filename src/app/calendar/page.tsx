@@ -28,7 +28,7 @@ export default async function CalendarPage() {
     <>
       <Navbar />
       <main className="flex-1">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 pt-16 pb-14 md:px-10 lg:px-20">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-6 pt-10 pb-14 md:pt-16 md:px-10 lg:px-20">
           <CalendarHeader
             eyebrow={CALENDAR_EYEBROW}
             heading={CALENDAR_HEADING}

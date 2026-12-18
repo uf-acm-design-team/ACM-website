@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { addMonths, format, parseISO, startOfMonth, isSameMonth } from "date-fns";
 import type { CalendarLabels, CalendarFilter, CalendarEvent, CalendarEventType } from "@/data/calendar";
+import CalendarMiniMonth from "./CalendarMiniMonth";
 import CalendarToolbar from "./CalendarToolbar";
 import CalendarUpcomingList from "./CalendarUpcomingList";
 import DayCard from "./DayCard";
@@ -28,7 +29,7 @@ type CalendarBoardProps = {
 };
 
 const ARROW_CLASS =
-  "flex size-14 items-center justify-center rounded-full border border-border bg-surface-tint text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "relative flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface-tint text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent before:absolute before:-inset-2 md:size-14 md:before:hidden";
 
 function ArrowIcon({ direction }: { direction: "previous" | "next" }) {
   return (
@@ -40,7 +41,7 @@ function ArrowIcon({ direction }: { direction: "previous" | "next" }) {
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`size-8 ${direction === "next" ? "rotate-180" : ""}`}
+      className={`size-4 md:size-8 ${direction === "next" ? "rotate-180" : ""}`}
     >
       <path d="M19 12H5M12 5l-7 7 7 7" />
     </svg>
@@ -53,6 +54,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
   const [activeFilter, setActiveFilter] = useState<CalendarFilter["id"]>("all");
   const [query, setQuery] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
   const visibleMonth = today ? startOfMonth(addMonths(parseISO(today), monthOffset)) : null;
@@ -65,6 +67,18 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
   const visibleEvents = filterEvents(events, currentFilter, query, today);
   const eventsByDay = groupEventsByDay(visibleEvents);
   const monthEvents = visibleMonth ? getEventsInMonth(visibleEvents, visibleMonth) : [];
+
+  /* Phone month view: the picked day if it's in this month, else today, else the first day with events, else the 1st. */
+  const inVisibleMonth = (key: string | null) => !!key && !!visibleMonth && isSameMonth(parseISO(key), visibleMonth);
+  const phoneDayKey = visibleMonth
+    ? inVisibleMonth(pickedKey)
+      ? pickedKey!
+      : inVisibleMonth(today)
+        ? today!
+        : monthEvents[0]
+          ? toDateKey(parseISO(monthEvents[0].start))
+          : toDateKey(visibleMonth)
+    : null;
 
   /* Opening and closing run inside a View Transition, so the day card and the panel morph into each other.
      Browsers without it, or visitors who prefer reduced motion, just get an instant swap. */
@@ -111,7 +125,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex items-center justify-center gap-10">
+      <div className="flex items-center gap-4 md:justify-center md:gap-10">
         <button
           type="button"
           aria-label={labels.previousMonth}
@@ -121,7 +135,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
           <ArrowIcon direction="previous" />
         </button>
 
-        <h2 aria-live="polite" className="w-60 text-center text-3xl">
+        <h2 aria-live="polite" className="order-first mr-auto min-w-0 text-[26px] md:order-none md:mr-0 md:w-60 md:text-center md:text-3xl">
           {visibleMonth ? format(visibleMonth, "MMMM yyyy") : ""}
         </h2>
 
@@ -149,63 +163,93 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
           `${monthEvents.length} ${monthEvents.length === 1 ? labels.eventCountOne : labels.eventCountOther}`}
       </p>
 
-      {currentFilter === "upcoming" ? (
-        visibleMonth &&
-        today && (
-          <CalendarUpcomingList
-            events={getNextEvents(monthEvents)}
-            today={today}
-            checkInHref={checkInHref}
-            labels={labels}
-            typeLabels={typeLabels}
-          />
-        )
-      ) : (
-        <div className="flex flex-col gap-2">
-          <div
-            aria-hidden="true"
-            className="grid h-11 grid-cols-7 items-center gap-2 text-center text-[13px] font-medium text-muted"
-          >
-            {getWeekdayNames().map((name) => (
-              <p key={name}>{name}</p>
-            ))}
-          </div>
+      <div className="md:-mx-5 md:rounded-2xl md:border md:border-border md:bg-background md:p-5 md:pt-3 md:shadow-lg md:shadow-navy/10 lg:-mx-8 lg:p-8 lg:pt-3">
+        {currentFilter === "upcoming" ? (
+          visibleMonth &&
+          today && (
+            <CalendarUpcomingList
+              events={getNextEvents(monthEvents)}
+              today={today}
+              checkInHref={checkInHref}
+              labels={labels}
+              typeLabels={typeLabels}
+            />
+          )
+        ) : (
+          <>
+            {visibleMonth && today && phoneDayKey && (
+              <div className="flex flex-col gap-6 md:hidden">
+                <CalendarMiniMonth
+                  month={visibleMonth}
+                  eventsByDay={eventsByDay}
+                  today={today}
+                  selectedKey={phoneDayKey}
+                  onSelect={setPickedKey}
+                  labels={labels}
+                />
+                <CalendarUpcomingList
+                  events={eventsByDay.get(phoneDayKey) ?? []}
+                  today={today}
+                  checkInHref={checkInHref}
+                  labels={labels}
+                  typeLabels={typeLabels}
+                  caption={`${format(parseISO(phoneDayKey), "EEEE, MMMM d")}${phoneDayKey === today ? ` · ${labels.today}` : ""}`}
+                  showPlaceholders={false}
+                  emptyDay={parseISO(phoneDayKey)}
+                />
+              </div>
+            )}
 
-          {/* Today's date is only known in the browser, so the server HTML has no month yet.
-              Reserve the space with five rows of empty cards (the usual month) so the grid
-              doesn't push the page down when it appears (Lighthouse layout shift). */}
-          {!visibleMonth && (
-            <div aria-hidden="true" className="grid grid-cols-7 gap-2">
-              {Array.from({ length: 35 }, (_, index) => (
-                <div key={index} className="h-36 rounded-xl border border-border bg-surface" />
-              ))}
+            <div className="hidden flex-col gap-2 md:flex">
+              <div
+                aria-hidden="true"
+                className="grid h-11 grid-cols-7 items-center gap-1.5 text-center text-base font-medium text-muted xl:gap-2"
+              >
+                {getWeekdayNames().map((name) => (
+                  <p key={name}>
+                    <span className="xl:hidden">{name.slice(0, 3)}</span>
+                    <span className="hidden xl:inline">{name}</span>
+                  </p>
+                ))}
+              </div>
+
+              {/* Today's date is only known in the browser, so the server HTML has no month yet.
+                  Reserve the space with five rows of empty cards (the usual month) so the grid
+                  doesn't push the page down when it appears (Lighthouse layout shift). */}
+              {!visibleMonth && (
+                <div aria-hidden="true" className="grid grid-cols-7 gap-1.5 xl:gap-2">
+                  {Array.from({ length: 35 }, (_, index) => (
+                    <div key={index} className="h-32 rounded-xl border border-border bg-surface xl:h-36" />
+                  ))}
+                </div>
+              )}
+
+              {visibleMonth && (
+                <ol role="list" className="grid grid-cols-7 gap-1.5 xl:gap-2">
+                  {getMonthDays(visibleMonth).map((day) => {
+                    const key = toDateKey(day);
+                    const dayEvents = eventsByDay.get(key) ?? [];
+                    const inMonth = isSameMonth(day, visibleMonth);
+
+                    return (
+                      <DayCard
+                        key={key}
+                        day={day}
+                        events={inMonth ? dayEvents : []}
+                        inMonth={inMonth}
+                        isToday={key === today}
+                        labels={labels}
+                        typeLabels={typeLabels}
+                        onOpen={openDay}
+                      />
+                    );
+                  })}
+                </ol>
+              )}
             </div>
-          )}
-
-          {visibleMonth && (
-            <ol role="list" className="grid grid-cols-7 gap-2">
-              {getMonthDays(visibleMonth).map((day) => {
-                const key = toDateKey(day);
-                const dayEvents = eventsByDay.get(key) ?? [];
-                const inMonth = isSameMonth(day, visibleMonth);
-
-                return (
-                  <DayCard
-                    key={key}
-                    day={day}
-                    events={inMonth ? dayEvents : []}
-                    inMonth={inMonth}
-                    isToday={key === today}
-                    labels={labels}
-                    typeLabels={typeLabels}
-                    onOpen={openDay}
-                  />
-                );
-              })}
-            </ol>
-          )}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {selectedKey && (
         <DayDetailPanel

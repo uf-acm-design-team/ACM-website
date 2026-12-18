@@ -48,6 +48,9 @@ export const CALENDAR_LABELS = {
     eventCountOther: "events this month",
     closeDetails: "Close",
     viewDay: "Show events for",
+    noEventsScheduled: "No events scheduled",
+    eventOne: "event",
+    eventOther: "events",
 };
 
 export type CalendarLabels = typeof CALENDAR_LABELS;

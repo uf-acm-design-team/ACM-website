@@ -121,6 +121,29 @@
   }
 }
 
+/* Highlighter under the date. First the ink spot lands (it grows in from slightly smaller, like a marker tip pressed
+   onto the screen). Then, after a short hold, a mask with a soft leading edge slides across and draws the line.
+   Units are the SVG's own (100 wide), not pixels. */
+@keyframes marker-spot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes marker-reveal {
+  from {
+    transform: translateX(-170px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(day-panel) {
     animation-duration: 420ms;

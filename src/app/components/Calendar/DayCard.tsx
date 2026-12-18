@@ -32,9 +32,9 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
 
   return (
     <li
-      className={`relative flex h-36 flex-col gap-2 rounded-xl px-2.5 pt-2.5 pb-3 transition hover:shadow-lg motion-reduce:transition-none ${cardStyle}`}
+      className={`relative flex h-32 min-w-0 flex-col gap-2 rounded-xl px-2 pt-2 pb-2.5 xl:h-36 xl:px-2.5 xl:pt-2.5 xl:pb-3 transition hover:shadow-lg motion-reduce:transition-none ${cardStyle}`}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-1 xl:gap-2">
         <span
           aria-hidden="true"
           className={`flex size-[25px] shrink-0 items-center justify-center rounded-full text-sm font-medium ${numberStyle}`}
@@ -46,14 +46,14 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
           {isToday && `, ${labels.today}`}
         </span>
 
-        <span className="flex items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           {moreEvents.length > 0 && (
-            <span className="text-[11.5px] text-muted">
+            <span className="truncate text-[11.5px] text-muted">
               +{moreEvents.length} {labels.moreEvents}
             </span>
           )}
           {event?.eventType && (
-            <span className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-violet">
+            <span className="hidden text-[10.5px] font-medium uppercase tracking-[0.08em] text-violet xl:inline">
               {typeLabels[event.eventType]}
             </span>
           )}
@@ -61,12 +61,12 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
       </div>
 
       {event && (
-        <div className="flex min-h-0 flex-1 flex-col justify-end gap-[18px] overflow-hidden">
-          <p className="line-clamp-2 px-1.5 text-[13.5px] font-medium leading-[18px]">{event.title}</p>
+        <div className="flex min-h-0 flex-1 flex-col justify-end gap-1.5 overflow-hidden xl:gap-[18px]">
+          <p className="line-clamp-2 text-xs font-medium leading-4 xl:px-1.5 xl:text-[13.5px] xl:leading-[18px]">{event.title}</p>
           <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-[11.5px] leading-[14px]">
-            <span className="shrink-0 font-medium text-violet">{formatEventTime(event, labels.allDay)}</span>
+            <span className="truncate font-medium text-violet xl:shrink-0">{formatEventTime(event, labels.allDay)}</span>
             {event.location && (
-              <span className="flex min-w-0 items-center gap-1 text-muted">
+              <span className="hidden min-w-0 items-center gap-1 text-muted xl:flex">
                 <PinIcon />
                 <span className="truncate">{event.location}</span>
               </span>

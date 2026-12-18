@@ -37,8 +37,12 @@ export default function CalendarToolbar({
   labels,
 }: CalendarToolbarProps) {
   return (
-    <div className="flex items-end justify-between border-b border-border">
-      <div role="group" aria-label={labels.filters} className="flex gap-11">
+    <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6 md:border-b md:border-border">
+      <div
+        role="group"
+        aria-label={labels.filters}
+        className="flex gap-4 overflow-x-auto border-b border-border [scrollbar-width:none] md:gap-8 md:overflow-visible md:border-b-0 lg:gap-11"
+      >
         {filters.map((filter) => {
           const isActive = filter.id === activeFilter;
           return (
@@ -47,7 +51,7 @@ export default function CalendarToolbar({
               type="button"
               aria-pressed={isActive}
               onClick={() => onFilterChange(filter.id)}
-              className={`rounded-sm pb-4 text-[17px] leading-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`shrink-0 rounded-sm pt-3 pb-4 text-[15px] leading-[22px] md:pt-1.5 md:text-[17px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 isActive ? "font-medium text-violet" : "text-muted hover:text-navy"
               }`}
             >
@@ -57,8 +61,8 @@ export default function CalendarToolbar({
         })}
       </div>
 
-      <div className="pb-2.5">
-        <label className="flex h-[42px] w-[300px] items-center gap-2.5 rounded-[10px] border border-border bg-surface px-3.5 text-muted focus-within:border-indigo focus-within:ring-1 focus-within:ring-indigo">
+      <div className="md:pb-2.5">
+        <label className="flex h-11 w-full items-center md:h-[42px] md:w-60 lg:w-[300px] gap-2.5 rounded-[10px] border border-border bg-surface px-3.5 text-muted focus-within:border-indigo focus-within:ring-1 focus-within:ring-indigo">
           <SearchIcon />
           <input
             type="search"
@@ -66,7 +70,7 @@ export default function CalendarToolbar({
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={labels.search}
             aria-label={labels.search}
-            className="w-full bg-transparent text-[15px] text-navy outline-none placeholder:text-muted"
+            className="w-full bg-transparent text-base text-navy md:text-[15px] outline-none placeholder:text-muted"
           />
         </label>
       </div>
