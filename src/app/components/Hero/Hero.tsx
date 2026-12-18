@@ -1,6 +1,6 @@
 import { HERO, type HeroButton, type HeroContent } from "@/data/hero";
 import Image from "next/image";
-import ArrowIcon from "./ArrowIcon";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import HeroOcean from "./HeroOcean";
 import "./hero.css";
 
@@ -80,7 +80,7 @@ export default function Hero({ content = HERO }: HeroProps) {
             className={`${baseButton} ${buttonVariants[button.variant]}`}
           >
             {button.label}
-            <ArrowIcon />
+            <ExternalArrowIcon />
           </a>
         ))}
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 
 export type EventTag = "RSVP only" | "Workshop" | "Social" | "Collaboration";
 
@@ -44,7 +45,7 @@ export default function UpcomingEvents({ heading, calendar, emptyMessage, events
           className="inline-flex items-center gap-1 text-base leading-6 font-medium text-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           {calendar.label}
-          <span aria-hidden="true">↗</span>
+          <ExternalArrowIcon />
         </Link>
       </div>
 
