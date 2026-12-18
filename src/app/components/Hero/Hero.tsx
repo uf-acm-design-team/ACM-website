@@ -12,11 +12,10 @@ type HeroProps = {
 const rise =
   "motion-safe:animate-[hero-drop_1400ms_cubic-bezier(0.16,1,0.3,1)_both] motion-safe:will-change-[transform,opacity,filter]";
 
-// Hover: small lift + soft shadow, per the shared hover spec (UAWR2-100).
-// Inline until that utility lands in globals.css; swap these for its class then.
+// Hover: the shared hover-lift from globals.css (small lift + soft shadow, UAWR2-100).
 // Focus: the same accent outline as the site's other buttons.
 const baseButton =
-  "inline-flex items-center gap-4 rounded-sm font-sans text-base font-medium transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+  "hover-lift inline-flex items-center gap-4 rounded-sm font-sans text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
 // Design widths from sm up; on phones the buttons stack and fill the row.
 const buttonVariants: Record<HeroButton["variant"], string> = {
