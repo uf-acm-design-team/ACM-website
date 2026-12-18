@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import { useEffect, useRef, useState } from "react";
 
 export type SponsorLogo = {
@@ -79,7 +80,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
   const actionContent = (
     <>
       <span className="whitespace-nowrap">{action.label}</span>
-      <Image src="/sponsors/arrow-navy.svg" alt="" width={20} height={20} className="shrink-0" />
+      <ExternalArrowIcon />
     </>
   );
   const activeName = hovered ?? focused;
