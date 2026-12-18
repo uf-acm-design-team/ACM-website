@@ -63,7 +63,7 @@ export default function GetInvolved({
           <p className="text-lg leading-[27px] text-muted">{description}</p>
           <div className="flex w-full flex-wrap gap-3">
             {([discord, calendar] as const).map((action, index) => {
-              const className = `inline-flex h-14 max-w-full shrink-0 items-center gap-4 rounded-lg px-6 py-4 text-base leading-[1.4] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${index === 0 ? "w-45 justify-between bg-navy text-background hover:bg-navy/90" : "w-55 border-[1.5px] border-border bg-background text-navy hover:bg-surface-muted"}`;
+              const className = `inline-flex h-14 max-w-full shrink-0 items-center gap-4 rounded-lg px-6 py-4 text-base leading-[1.4] font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${index === 0 ? "w-45 justify-between bg-navy text-background hover:bg-navy/90" : "w-55 border-[1.5px] border-border bg-background text-navy hover:bg-surface-muted"}`;
               const content = (
                 <>
                   <span>{action.label}</span>
@@ -72,7 +72,7 @@ export default function GetInvolved({
               );
 
               return action.href ? (
-                <a key={index} href={action.href} className={className}>
+                <a key={index} href={action.href} className={`hover-lift ${className}`}>
                   {content}
                 </a>
               ) : (

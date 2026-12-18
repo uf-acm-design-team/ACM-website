@@ -42,7 +42,7 @@ export default function UpcomingEvents({ heading, calendar, emptyMessage, events
         </h2>
         <Link
           href={calendar.href}
-          className="inline-flex items-center gap-1 text-base leading-6 font-medium text-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="hover-lift inline-flex items-center gap-1 text-base leading-6 font-medium text-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           {calendar.label}
           <ExternalArrowIcon />

@@ -94,7 +94,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
           <p className="text-base leading-6 text-muted">{description}</p>
         </div>
         {action.href ? (
-          <a href={action.href} className={`${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
+          <a href={action.href} className={`hover-lift ${actionClassName} hover:bg-surface-muted`}>{actionContent}</a>
         ) : (
           <button type="button" disabled className={`${actionClassName} cursor-not-allowed`}>{actionContent}</button>
         )}
