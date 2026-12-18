@@ -96,7 +96,7 @@ export default function ProjectPanel({ project, teamLabels }: ProjectPanelProps)
                 href={project.websiteHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-3 rounded-lg bg-navy px-4 text-[15px] font-medium text-accent-foreground lg:gap-5 lg:px-5 lg:text-base"
+                className="hover-lift inline-flex h-12 items-center gap-3 rounded-lg bg-navy px-4 text-[15px] font-medium text-accent-foreground lg:gap-5 lg:px-5 lg:text-base"
               >
                 Visit website
                 <ExternalArrowIcon />

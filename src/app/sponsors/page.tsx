@@ -27,7 +27,7 @@ export default function SponsorsPage() {
             href={contact.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex h-14 w-full items-center justify-center rounded-sm bg-navy px-6 py-4 text-base font-medium text-accent-foreground transition-colors duration-200 hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 motion-reduce:transition-none sm:w-fit"
+            className="hover-lift mt-3 inline-flex h-14 w-full items-center justify-center rounded-sm bg-navy px-6 py-4 text-base font-medium text-accent-foreground hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:w-fit"
           >
             {contact.label}
           </a>

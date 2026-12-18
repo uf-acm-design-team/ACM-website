@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const baseButton =
-  "inline-flex h-14 w-full items-center justify-center rounded-sm px-6 py-4 font-sans text-base font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none sm:w-auto sm:min-w-[192px]";
+  "hover-lift inline-flex h-14 w-full items-center justify-center rounded-sm px-6 py-4 font-sans text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:w-auto sm:min-w-[192px]";
 const primaryButton = `${baseButton} bg-navy text-accent-foreground hover:bg-accent`;
 const secondaryButton = `${baseButton} border-[1.5px] border-border bg-surface text-navy hover:border-navy`;
 

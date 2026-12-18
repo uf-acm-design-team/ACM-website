@@ -133,7 +133,7 @@ export default function InstagramCarousel({
     <div className="flex flex-col gap-6 sm:gap-8">
       <ul
         ref={trackRef}
-        className="flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-my-3 flex snap-x snap-mandatory gap-6 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {posts.map((post) => (
           <li key={post.id} className="w-[80%] shrink-0 snap-start sm:w-[42%] lg:w-[400px]">
@@ -142,7 +142,7 @@ export default function InstagramCarousel({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={post.alt}
-              className="relative flex aspect-square flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="hover-lift relative flex aspect-square flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {post.image ? (
                 <Image
