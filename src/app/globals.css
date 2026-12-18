@@ -72,3 +72,31 @@
     @apply font-display font-medium;
   }
 }
+
+/* Day detail panel (calendar): rows fade up, and the clicked day card morphs into the panel. */
+@keyframes day-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(day-panel) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The old picture is stretched while it grows, so let it fade out quickly. */
+  ::view-transition-old(day-panel) {
+    animation-duration: 160ms;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 300ms;
+  }
+}

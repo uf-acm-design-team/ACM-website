@@ -12,9 +12,9 @@ type CalendarUpcomingListProps = {
 };
 
 const PLACEHOLDER_ROWS = [
-  { opacity: "opacity-90", title: "w-[300px]", meta: "w-[210px]", category: "w-[72px]" },
-  { opacity: "opacity-70", title: "w-[240px]", meta: "w-[190px]", category: "w-[56px]" },
-  { opacity: "opacity-50", title: "w-[330px]", meta: "w-[230px]", category: "w-[72px]" },
+  { bar: "bg-border/45", title: "w-[300px]", meta: "w-[210px]", category: "w-[72px]" },
+  { bar: "bg-border/35", title: "w-[240px]", meta: "w-[190px]", category: "w-[56px]" },
+  { bar: "bg-border/25", title: "w-[330px]", meta: "w-[230px]", category: "w-[72px]" },
 ];
 
 const ROW_CLASS = "flex items-center gap-6 border-t border-border py-7 pr-9 pl-5";
@@ -26,6 +26,8 @@ export default function CalendarUpcomingList({
   labels,
   typeLabels,
 }: CalendarUpcomingListProps) {
+  const placeholderRows = PLACEHOLDER_ROWS.slice(0, Math.max(0, UPCOMING_COUNT - events.length));
+
   return (
     <div className="flex flex-col border-b border-border">
       <p className="pt-2 pb-4 text-[15px] text-muted">
@@ -83,18 +85,20 @@ export default function CalendarUpcomingList({
         })}
       </ol>
 
-      {PLACEHOLDER_ROWS.slice(0, Math.max(0, UPCOMING_COUNT - events.length)).map((row, index) => (
-        <div key={index} className={`${ROW_CLASS} ${row.opacity}`}>
+      {placeholderRows.map((row, index) => (
+        <div key={index} className={ROW_CLASS}>
           <span className="w-[156px] shrink-0 py-2" aria-hidden="true">
-            <span className="block h-[52px] w-[76px] rounded-xl bg-border/50" />
+            <span className={`block h-[52px] w-[76px] rounded-xl ${row.bar}`} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-3">
-            {index === 0 && <span className="text-[15px] text-muted">{labels.moreSoon}</span>}
-            <span aria-hidden="true" className={`block h-[18px] rounded-full bg-border/50 ${row.title}`} />
-            <span aria-hidden="true" className={`block h-3 rounded-full bg-border/50 ${row.meta}`} />
+            {index === placeholderRows.length - 1 && (
+              <span className="text-[15px] text-muted">{labels.moreSoon}</span>
+            )}
+            <span aria-hidden="true" className={`block h-[18px] rounded-full ${row.bar} ${row.title}`} />
+            <span aria-hidden="true" className={`block h-3 rounded-full ${row.bar} ${row.meta}`} />
           </span>
           <span className="w-40 shrink-0" aria-hidden="true">
-            <span className={`block h-3 rounded-full bg-border/50 ${row.category}`} />
+            <span className={`block h-3 rounded-full ${row.bar} ${row.category}`} />
           </span>
           <span className="size-3.5 shrink-0" />
         </div>

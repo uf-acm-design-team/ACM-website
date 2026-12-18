@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { AboutContent, AboutLabelId } from "@/data/about";
+import AboutFish from "./AboutFish";
 // Exported from Figma ("Fishbowl / Dimensional, matte shading", Consolidated Final / Light).
 // It is a design asset, so its illustration colors live in the file rather than as tokens.
 import fishbowl from "./fishbowl.svg";
@@ -26,32 +27,34 @@ const TITLE_SIZE: Record<AboutLabelId, string> = {
 };
 
 /*
- * Connectors in row coordinates (viewBox 0 0 1148 400), matching Figma's connector
- * bounding boxes. `start` = small dot by the label (r 2.5), `end` = dot on the bowl (r 3.5).
+ * Connectors in row coordinates (viewBox 0 0 1148 400). `start` = small dot by the label
+ * (r 2.5), `end` = dot on the bowl (r 3.5). Each `end` is the nearest point on the bowl's
+ * glass outline (the bowl box sits at x 368, and fishbowl.svg is cropped to that box), so the
+ * dots sit on the glass. Keep them in step if the bowl artwork or its position changes.
  */
 const CONNECTORS: Record<
   AboutLabelId,
   { d: string; start: [number, number]; end: [number, number] }
 > = {
   guide: {
-    d: "M247 201.5C295.7 192.6 344.4 192.6 393.1 201.5",
+    d: "M247 201.5C287.3 194.1 327.7 194.1 368 201.5",
     start: [247, 201.5],
-    end: [393.1, 201.5],
+    end: [368, 201.5],
   },
   prepare: {
-    d: "M227 335.5C213.35 388.01 330 388.01 395.15 335.5",
+    d: "M227 335.5C213.35 388.01 346.43 374.91 411.58 322.4",
     start: [227, 335.5],
-    end: [395.15, 335.5],
+    end: [411.58, 322.4],
   },
   engage: {
-    d: "M804 140C792 142 780 152 773 164",
+    d: "M804 140C792 142 783.87 151.28 776.87 163.28",
     start: [804, 140],
-    end: [773, 164],
+    end: [776.87, 163.28],
   },
   location: {
-    d: "M804 288C780 288 752 326.55 732.42 318.5",
+    d: "M804 288C780 288 756.35 329.99 736.77 321.94",
     start: [804, 288],
-    end: [732.42, 318.5],
+    end: [736.77, 321.94],
   },
 };
 
@@ -85,7 +88,7 @@ export default function About({ content }: AboutProps) {
             viewBox="0 0 1148 400"
             aria-hidden="true"
             focusable="false"
-            className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible opacity-[0.48] xl:block"
+            className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full overflow-visible opacity-[0.48] xl:block"
           >
             {labels.map(({ id }) => {
               const c = CONNECTORS[id];
@@ -105,15 +108,54 @@ export default function About({ content }: AboutProps) {
             })}
           </svg>
 
-          {/* 412×400 bowl box. The exported SVG is 491×456 with the box at (39.35, 17.39),
-              so the image is oversized and offset to put the bowl exactly on this box. */}
+          {/* 412×400 bowl box. fishbowl.svg is cropped to exactly this box, so the image fills it
+              with no offsets. The export's two shadows sit outside the box, where an <img> would
+              clip them, so they are drawn here instead: the soft glow under the bowl as an
+              overflowing SVG on the same 412×400 grid (scales with the bowl), and the glass's
+              drop shadow as a CSS drop-shadow. Values are from the Figma export. */}
           <div className="relative mx-auto aspect-[412/400] w-[300px] max-w-full sm:w-[344px] xl:absolute xl:top-0 xl:left-[368px] xl:w-[412px]">
+            <svg
+              viewBox="0 0 412 400"
+              aria-hidden="true"
+              focusable="false"
+              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+            >
+              <defs>
+                <linearGradient id="about-bowl-glow" x1="-11.9" y1="0" x2="423.875" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#8DC3F9" stopOpacity="0" />
+                  <stop offset="0.34" stopColor="#696EF7" stopOpacity="0.42" />
+                  <stop offset="0.66" stopColor="#C1A0FF" stopOpacity="0.42" />
+                  <stop offset="1" stopColor="#EC9FC9" stopOpacity="0" />
+                </linearGradient>
+                <filter
+                  id="about-bowl-glow-blur"
+                  x="-39.365"
+                  y="309.348"
+                  width="490.704"
+                  height="146.479"
+                  filterUnits="userSpaceOnUse"
+                  colorInterpolationFilters="sRGB"
+                >
+                  <feGaussianBlur stdDeviation="13.7324" />
+                </filter>
+              </defs>
+              <ellipse
+                cx="205.987"
+                cy="382.587"
+                rx="217.887"
+                ry="45.7746"
+                fill="url(#about-bowl-glow)"
+                opacity="0.38"
+                filter="url(#about-bowl-glow-blur)"
+              />
+            </svg>
             <Image
               src={fishbowl}
               alt={bowlAlt}
               unoptimized
-              className="absolute top-[-4.348%] left-[-9.551%] h-auto w-[119.17%] max-w-none"
+              className="absolute inset-0 h-full w-full drop-shadow-[0_6px_16px_rgba(89,87,179,0.1)]"
             />
+            <AboutFish />
           </div>
 
           <ul className="mt-12 grid grid-cols-1 gap-y-7 sm:grid-cols-2 sm:gap-x-6 xl:mt-0 xl:block">

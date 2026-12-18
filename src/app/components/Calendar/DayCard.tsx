@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import type { CalendarEvent, CalendarEventType, CalendarLabels } from "@/data/calendar";
-import { formatEventTime } from "./calendarGrid";
+import { formatEventTime, toDateKey } from "./calendarGrid";
+import PinIcon from "./PinIcon";
 
 type DayCardProps = {
   day: Date;
@@ -9,23 +10,10 @@ type DayCardProps = {
   isToday: boolean;
   labels: CalendarLabels;
   typeLabels: Record<CalendarEventType, string>;
+  onOpen?: (key: string, opener: HTMLButtonElement) => void;
 };
 
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 10 12" aria-hidden="true" fill="none" className="h-3 w-2.5 shrink-0">
-      <path
-        d="M5 0.8C2.7 0.8 1 2.5 1 4.7C1 7.5 5 11.2 5 11.2C5 11.2 9 7.5 9 4.7C9 2.5 7.3 0.8 5 0.8Z"
-        stroke="currentColor"
-        strokeWidth={1.1}
-        strokeLinejoin="round"
-      />
-      <circle cx="5" cy="4.7" r="1.5" fill="currentColor" />
-    </svg>
-  );
-}
-
-export default function DayCard({ day, events, inMonth, isToday, labels, typeLabels }: DayCardProps) {
+export default function DayCard({ day, events, inMonth, isToday, labels, typeLabels, onOpen }: DayCardProps) {
   const [event, ...moreEvents] = events;
 
   const cardStyle = isToday
@@ -44,7 +32,7 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
 
   return (
     <li
-      className={`flex h-36 flex-col gap-2 rounded-xl px-2.5 pt-2.5 pb-3 transition hover:shadow-lg motion-reduce:transition-none ${cardStyle}`}
+      className={`relative flex h-36 flex-col gap-2 rounded-xl px-2.5 pt-2.5 pb-3 transition hover:shadow-lg motion-reduce:transition-none ${cardStyle}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span
@@ -85,6 +73,18 @@ export default function DayCard({ day, events, inMonth, isToday, labels, typeLab
             )}
           </div>
         </div>
+      )}
+
+      {event && onOpen && (
+        <button
+          type="button"
+          onClick={(e) => onOpen(toDateKey(day), e.currentTarget)}
+          className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className="sr-only">
+            {labels.viewDay} {format(day, "EEEE, MMMM d")}
+          </span>
+        </button>
       )}
     </li>
   );
