@@ -1,4 +1,20 @@
-import { addWeeks, addYears, endOfDay, format, isAfter, parseISO } from "date-fns";
+import {
+  addDays,
+  addMilliseconds,
+  addMonths,
+  addWeeks,
+  addYears,
+  differenceInMilliseconds,
+  format,
+  getDate,
+  getDay,
+  getDaysInMonth,
+  getMonth,
+  getYear,
+  parseISO,
+  setDate,
+  startOfMonth,
+} from "date-fns";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import type { CalendarEvent, CalendarEventType } from "@/data/calendar";
 
@@ -69,34 +85,179 @@ export function getClubToday() {
   return utcToClubTime(new Date().toISOString()).slice(0, 10);
 }
 
-function shiftWeeks(iso: string, weeks: number) {
-  return format(addWeeks(parseISO(iso), weeks), "yyyy-MM-dd'T'HH:mm:ss");
+/* caps so a huge or broken repeat rule can never freeze the page */
+const MAX_OCCURRENCES = 500;
+const MAX_PERIODS = 1000;
+
+const FREQUENCIES = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"] as const;
+const DAY_CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]; // same order as date-fns getDay(): Sunday is 0
+const KNOWN_PARTS = ["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "WKST"];
+
+type RepeatRule = {
+  frequency: (typeof FREQUENCIES)[number];
+  interval: number; // "every N periods", never below 1
+  count: number; // total occurrences, Infinity when the rule has no COUNT
+  until: string; // last allowed start in club time, like 2027-01-19T23:59:59
+  byDay: string[]; // like ["TU", "TH"], or ["2TU"] / ["-1FR"] for "2nd Tuesday" / "last Friday"
+  byMonthDay: number[]; // like [15]
+  weekStart: string; // WKST, "MO" unless the rule says otherwise
+  unknownParts: string[]; // parts we don't understand (like BYSETPOS), which make the whole rule unsupported
+};
+
+/* UNTIL arrives as 20270119 (a date), 20270119T235959 (club time) or 20261205T045959Z (UTC); returns club time */
+function untilToClubTime(value: string | undefined) {
+  if (!value) return `${format(addYears(parseISO(getClubToday()), 1), "yyyy-MM-dd")}T23:59:59`;
+  if (value.length === 8) return `${toIsoDate({ params: "VALUE=DATE", value }).iso}T23:59:59`;
+  return toIsoDate({ params: "", value }).iso;
 }
 
-function expandWeekly(event: CalendarEvent, rule: string, skipped: string[]): CalendarEvent[] {
-  const untilMatch = rule.match(/UNTIL=(\d{4})(\d{2})(\d{2})/);
-  const until = untilMatch
-    ? endOfDay(parseISO(`${untilMatch[1]}-${untilMatch[2]}-${untilMatch[3]}`))
-    : addYears(new Date(), 1);
-  /* INTERVAL=2 is "every 2 weeks"; COUNT=n is "ends after n times" (skipped dates still count, per the ICS spec) */
-  const interval = Number(rule.match(/INTERVAL=(\d+)/)?.[1] ?? 1);
-  const count = Number(rule.match(/COUNT=(\d+)/)?.[1] ?? Infinity);
-  const occurrences: CalendarEvent[] = [];
+/* turns "FREQ=WEEKLY;INTERVAL=2;COUNT=3" into a RepeatRule, or undefined if there is no usable rule */
+function parseRepeatRule(value: string | undefined): RepeatRule | undefined {
+  if (!value) return undefined;
 
-  for (let n = 0; n < count; n++) {
-    const week = n * interval;
-    const start = shiftWeeks(event.start, week);
-    if (isAfter(parseISO(start), until)) break;
-    if (skipped.includes(start.slice(0, 10))) continue;
-    occurrences.push({
-      ...event,
-      id: `${event.id}-${start.slice(0, 10)}`,
-      start,
-      end: event.end && shiftWeeks(event.end, week),
-    });
+  const parts: Record<string, string> = {};
+  for (const part of value.split(";")) {
+    const [key, ...rest] = part.split("=");
+    parts[key] = rest.join("=");
+  }
+
+  const frequency = FREQUENCIES.find((name) => name === parts.FREQ);
+  if (!frequency) return undefined;
+
+  const count = Number(parts.COUNT);
+  return {
+    frequency,
+    /* INTERVAL=0 (or junk) becomes 1, otherwise a loop that steps by 0 would never end */
+    interval: Math.max(1, Math.floor(Number(parts.INTERVAL)) || 1),
+    count: count >= 1 ? Math.floor(count) : Infinity,
+    until: untilToClubTime(parts.UNTIL),
+    byDay: parts.BYDAY ? parts.BYDAY.split(",") : [],
+    byMonthDay: parts.BYMONTHDAY ? parts.BYMONTHDAY.split(",").map(Number) : [],
+    weekStart: DAY_CODES.includes(parts.WKST) ? parts.WKST : "MO",
+    unknownParts: Object.keys(parts).filter((key) => !KNOWN_PARTS.includes(key)),
+  };
+}
+
+const PLAIN_DAY = /^(SU|MO|TU|WE|TH|FR|SA)$/; // "TU"
+const NTH_DAY = /^[+-]?[1-5](SU|MO|TU|WE|TH|FR|SA)$/; // "2TU" (2nd Tuesday) or "-1FR" (last Friday)
+
+/* true only for the rule shapes we have a date generator for; anything else falls back to the first date */
+function isSupported(rule: RepeatRule) {
+  if (rule.unknownParts.length) return false;
+  if (rule.byMonthDay.some((day) => !Number.isInteger(day) || day === 0 || Math.abs(day) > 31)) return false;
+
+  const noDays = rule.byDay.length === 0;
+  const noMonthDays = rule.byMonthDay.length === 0;
+  switch (rule.frequency) {
+    case "WEEKLY":
+      return noMonthDays && rule.byDay.every((day) => PLAIN_DAY.test(day));
+    case "MONTHLY":
+      return (noDays || noMonthDays) && rule.byDay.every((day) => NTH_DAY.test(day));
+    default: // DAILY and YEARLY take no BY parts
+      return noDays && noMonthDays;
+  }
+}
+
+/* "which dates fall in period n?" A period is one step of the repeat: a day, a week, a month or a year */
+type DatesInPeriod = (rule: RepeatRule, firstStart: string, period: number) => string[];
+
+const isoDate = (date: Date) => format(date, "yyyy-MM-dd");
+
+/* daily: one date per period, `interval` days apart */
+const dailyDates: DatesInPeriod = (rule, firstStart, period) => [
+  isoDate(addDays(parseISO(firstStart), period * rule.interval)),
+];
+
+/*
+ * weekly: one date, or one date per BYDAY day. A "week" starts on WKST, which decides which days
+ * belong together when INTERVAL skips weeks (every 2 weeks on Sun + Tue pairs different days for WKST=SU and WKST=MO).
+ */
+const weeklyDates: DatesInPeriod = (rule, firstStart, period) => {
+  const first = parseISO(firstStart);
+  const weeksApart = period * rule.interval;
+  if (rule.byDay.length === 0) return [isoDate(addWeeks(first, weeksApart))];
+
+  const weekStartDay = DAY_CODES.indexOf(rule.weekStart);
+  const weekStart = addDays(first, -((getDay(first) - weekStartDay + 7) % 7));
+  return rule.byDay.map((code) =>
+    isoDate(addDays(weekStart, ((DAY_CODES.indexOf(code) - weekStartDay + 7) % 7) + weeksApart * 7)),
+  );
+};
+
+/* the day of the month for a code like "2TU" (2nd Tuesday) or "-1FR" (last Friday); out of range if the month has none */
+function nthWeekdayOfMonth(month: Date, code: string) {
+  const weekday = DAY_CODES.indexOf(code.slice(-2));
+  const n = Number(code.slice(0, -2));
+  const daysInMonth = getDaysInMonth(month);
+  if (n > 0) return 1 + ((weekday - getDay(month) + 7) % 7) + (n - 1) * 7;
+
+  const lastWeekday = getDay(setDate(month, daysInMonth));
+  return daysInMonth - ((lastWeekday - weekday + 7) % 7) + (n + 1) * 7;
+}
+
+/* monthly: the BYMONTHDAY days (negative counts from the end), or the nth weekdays, or the first meeting's day; days a month lacks (the 31st) are skipped */
+const monthlyDates: DatesInPeriod = (rule, firstStart, period) => {
+  const first = parseISO(firstStart);
+  const month = addMonths(startOfMonth(first), period * rule.interval);
+  const daysInMonth = getDaysInMonth(month);
+  const days = rule.byDay.length
+    ? rule.byDay.map((code) => nthWeekdayOfMonth(month, code))
+    : (rule.byMonthDay.length ? rule.byMonthDay : [getDate(first)]).map((day) => (day > 0 ? day : daysInMonth + day + 1));
+  return days.filter((day) => day >= 1 && day <= daysInMonth).map((day) => isoDate(setDate(month, day)));
+};
+
+/* yearly: the same month and day each year; Feb 29 rolls into March in a non-leap year, so that year is skipped */
+const yearlyDates: DatesInPeriod = (rule, firstStart, period) => {
+  const first = parseISO(firstStart);
+  const date = new Date(getYear(first) + period * rule.interval, getMonth(first), getDate(first));
+  return date.getMonth() === getMonth(first) ? [isoDate(date)] : [];
+};
+
+/*
+ * The shared loop. The generator only says which dates a period has; everything else lives here:
+ * - COUNT counts every date from the first meeting on, skipped ones included (per the ICS spec)
+ * - UNTIL and the two caps stop the loop, so even a bad rule ends
+ * - each date is joined with the first meeting's time of day, so a daylight saving change never moves it
+ * - the end time keeps the first meeting's length
+ */
+function expandRecurrence(
+  event: CalendarEvent,
+  rule: RepeatRule,
+  skipped: string[],
+  datesInPeriod: DatesInPeriod,
+): CalendarEvent[] {
+  const time = event.allDay ? "00:00:00" : event.start.slice(11);
+  const length = event.end ? differenceInMilliseconds(parseISO(event.end), parseISO(event.start)) : undefined;
+  const occurrences: CalendarEvent[] = [];
+  let counted = 0;
+
+  for (let period = 0; period < MAX_PERIODS; period++) {
+    for (const date of datesInPeriod(rule, event.start, period).sort()) {
+      const start = `${date}T${time}`;
+      if (start < event.start) continue;
+      if (start > rule.until || counted >= rule.count) return occurrences;
+      counted++;
+      if (skipped.includes(date)) continue;
+
+      occurrences.push({
+        ...event,
+        id: `${event.id}-${date}`,
+        start,
+        end: length === undefined ? undefined : format(addMilliseconds(parseISO(start), length), "yyyy-MM-dd'T'HH:mm:ss"),
+      });
+      if (occurrences.length >= MAX_OCCURRENCES) return occurrences;
+    }
   }
   return occurrences;
 }
+
+/* the repeat types we can expand, each with its own "which dates are in period n?" function */
+const DATE_GENERATORS: Record<RepeatRule["frequency"], DatesInPeriod> = {
+  DAILY: dailyDates,
+  WEEKLY: weeklyDates,
+  MONTHLY: monthlyDates,
+  YEARLY: yearlyDates,
+};
 
 function getEventType(title: string, description?: string): CalendarEventType | undefined {
   const match = description?.match(DESCRIPTION_TAG) ?? title.match(TITLE_KEYWORD);
@@ -134,13 +295,15 @@ function toCalendarEvents(ics: IcsEvent, edited: Map<string, string[]>): Calenda
     rsvpOnly: RSVP_TAG.test(ics.DESCRIPTION?.value ?? ""),
   };
 
-  const rule = ics.RRULE?.value;
-  if (rule?.includes("FREQ=WEEKLY")) {
+  const rule = parseRepeatRule(ics.RRULE?.value);
+  if (rule && isSupported(rule)) {
     const skipped = ics.EXDATE
       ? ics.EXDATE.value.split(",").map((value) => toIsoDate({ params: "", value }).iso.slice(0, 10))
       : [];
-    return expandWeekly(event, rule, [...skipped, ...((uid && edited.get(uid)) || [])]);
+    return expandRecurrence(event, rule, [...skipped, ...((uid && edited.get(uid)) || [])], DATE_GENERATORS[rule.frequency]);
   }
+  /* a repeat we can't expand still shows its first date, and the warning says which rule to look at */
+  if (ics.RRULE) console.warn(`Calendar: can't expand the repeat rule "${ics.RRULE.value}" on "${title}", showing its first date only`);
   return [event];
 }
 
