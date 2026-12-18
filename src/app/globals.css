@@ -59,6 +59,42 @@
   --font-display: var(--font-space-grotesk);
 }
 
+/*
+ * Shared hover: a small lift and a soft navy shadow. Use `hover-lift` on buttons, cards, photos
+ * and navbar items so sections don't each invent their own. The shadow is a drop-shadow filter,
+ * so it follows the element's shape: a box for buttons and photos, the letters and fish for
+ * text links and the logo, with no floating box behind elements that have no background.
+ * The lift only runs on devices that can hover, and it's fully off with reduced motion.
+ */
+@utility hover-lift {
+  /* Includes the color properties so it can replace transition-colors on the same element. */
+  transition-property: color, background-color, border-color, translate, filter;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -0.125rem;
+      filter: drop-shadow(0 4px 6px rgb(11 21 51 / 0.16)); /* navy at 16% */
+    }
+  }
+
+  &:focus-visible {
+    translate: 0 -0.125rem;
+    filter: drop-shadow(0 4px 6px rgb(11 21 51 / 0.16)); /* navy at 16% */
+  }
+
+  @variant motion-reduce {
+    transition-property: color, background-color, border-color;
+
+    &:hover,
+    &:focus-visible {
+      translate: none;
+      filter: none;
+    }
+  }
+}
+
 @layer base {
   *, ::before, ::after, ::backdrop, ::file-selector-button {
     @apply border-border;

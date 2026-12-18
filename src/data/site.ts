@@ -2,6 +2,8 @@ export type SiteLink = {
   label: string;
   href: string;
   externalStyle?: boolean;
+  /** Kept in the data but left out of the navbar. Remove the flag to show the link again. */
+  hidden?: boolean;
 };
 
 export const SITE_BRAND = {
@@ -13,8 +15,10 @@ export const SITE_BRAND = {
 export const NAVBAR_LINKS: SiteLink[] = [
   {
     label: "Sponsors",
-    href: "#",
+    href: "/sponsors",
     externalStyle: true,
+    // Hidden until the sponsors page launches in spring.
+    hidden: true,
   },
   {
     label: "Calendar",

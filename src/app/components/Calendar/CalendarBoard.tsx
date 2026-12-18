@@ -56,7 +56,13 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
   const visibleMonth = today ? startOfMonth(addMonths(parseISO(today), monthOffset)) : null;
-  const visibleEvents = filterEvents(events, activeFilter, query, today);
+  /* Upcoming only makes sense from today on, so past months hide it and fall back to All.
+     activeFilter keeps "upcoming", so stepping forward again brings the tab back. */
+  const isPastMonth = monthOffset < 0;
+  const shownFilters = isPastMonth ? filters.filter((filter) => filter.id !== "upcoming") : filters;
+  const currentFilter = isPastMonth && activeFilter === "upcoming" ? "all" : activeFilter;
+
+  const visibleEvents = filterEvents(events, currentFilter, query, today);
   const eventsByDay = groupEventsByDay(visibleEvents);
   const monthEvents = visibleMonth ? getEventsInMonth(visibleEvents, visibleMonth) : [];
 
@@ -130,8 +136,8 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
       </div>
 
       <CalendarToolbar
-        filters={filters}
-        activeFilter={activeFilter}
+        filters={shownFilters}
+        activeFilter={currentFilter}
         onFilterChange={setActiveFilter}
         query={query}
         onQueryChange={setQuery}
@@ -144,7 +150,7 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
       </p>
 
       <div className="-mx-3 rounded-2xl border border-border bg-background p-3 shadow-lg shadow-navy/10 md:-mx-5 md:p-5 md:pt-3 lg:-mx-8 lg:p-8 lg:pt-3">
-        {activeFilter === "upcoming" ? (
+        {currentFilter === "upcoming" ? (
           visibleMonth &&
           today && (
             <CalendarUpcomingList
@@ -165,6 +171,17 @@ export default function CalendarBoard({ events, filters, labels, typeLabels, che
                 <p key={name}>{name}</p>
               ))}
             </div>
+
+            {/* Today's date is only known in the browser, so the server HTML has no month yet.
+                Reserve the space with five rows of empty cards (the usual month) so the grid
+                doesn't push the page down when it appears (Lighthouse layout shift). */}
+            {!visibleMonth && (
+              <div aria-hidden="true" className="grid grid-cols-7 gap-2">
+                {Array.from({ length: 35 }, (_, index) => (
+                  <div key={index} className="h-36 rounded-xl border border-border bg-surface" />
+                ))}
+              </div>
+            )}
 
             {visibleMonth && (
               <ol role="list" className="grid grid-cols-7 gap-2">
