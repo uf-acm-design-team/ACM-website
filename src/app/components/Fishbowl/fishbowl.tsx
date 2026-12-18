@@ -21,32 +21,32 @@ export type FishbowlProps = {
 
 /**
  * Figma desktop: 1440px frame, 1312px content, 592/336/336px cards.
- * Scoped token defaults mirror Figma until the shared theme includes them.
+ * Colors come from the shared tokens in globals.css.
  * The surrounding About section owns the page's atmospheric background.
  */
 export default function Fishbowl({ heading, intro, cards }: FishbowlProps) {
   return (
     <section
-      className={`${bodyFont.className} mx-auto w-full max-w-360 px-6 pb-16 md:px-10 lg:px-(--acm-space-64) lg:pb-24 [--acm-space-16:16px] [--acm-space-24:24px] [--acm-space-64:64px] [--acm-radius-card:12px] [--acm-palette-navy:rgb(11_21_51)] [--acm-light-muted:rgb(89_96_115)] [--acm-light-border:rgb(215_216_228)] [--acm-light-surface:rgb(246_249_255)]`}
+      className={`${bodyFont.className} mx-auto w-full max-w-360 px-6 pb-16 md:px-10 lg:px-16 lg:pb-24`}
     >
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-(--acm-space-64)">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
         <h2
-          className={`${headingFont.className} text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-(--acm-palette-navy) lg:text-[44px]`}
+          className={`${headingFont.className} text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-navy lg:text-[44px]`}
         >
           {heading}
         </h2>
-        <p className="text-base leading-[1.45] text-(--acm-light-muted) lg:text-[19px]">
+        <p className="text-base leading-[1.45] text-muted lg:text-[19px]">
           {intro}
         </p>
       </div>
 
-      <div className="mt-10 grid gap-(--acm-space-24) md:grid-cols-2 lg:mt-(--acm-space-64) lg:grid-cols-[minmax(0,37fr)_minmax(0,21fr)_minmax(0,21fr)]">
+      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-16 lg:grid-cols-[minmax(0,37fr)_minmax(0,21fr)_minmax(0,21fr)]">
         {cards.map((card, index) => (
           <article
             key={card.title}
-            className={`flex min-w-0 flex-col gap-(--acm-space-16) ${index === 0 ? "md:col-span-2 lg:col-span-1" : ""}`}
+            className={`flex min-w-0 flex-col gap-4 ${index === 0 ? "md:col-span-2 lg:col-span-1" : ""}`}
           >
-            <div className="relative h-64 w-full overflow-hidden rounded-(--acm-radius-card) border border-(--acm-light-border) bg-(--acm-light-surface) md:h-80 lg:h-90">
+            <div className="relative h-64 w-full overflow-hidden rounded-xl border border-border bg-surface-tint md:h-80 lg:h-90">
               <Image
                 src={card.image}
                 alt={card.alt}
@@ -60,11 +60,11 @@ export default function Fishbowl({ heading, intro, cards }: FishbowlProps) {
               />
             </div>
             <h3
-              className={`${headingFont.className} text-2xl leading-[1.45] font-medium tracking-[-0.01em] text-(--acm-palette-navy)`}
+              className={`${headingFont.className} text-2xl leading-[1.45] font-medium tracking-[-0.01em] text-navy`}
             >
               {card.title}
             </h3>
-            <p className="text-base leading-6 text-(--acm-light-muted)">
+            <p className="text-base leading-6 text-muted">
               {card.caption}
             </p>
           </article>
