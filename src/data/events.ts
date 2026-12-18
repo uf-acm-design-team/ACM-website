@@ -20,6 +20,19 @@ const TAGS: Record<CalendarEventType, EventTag> = {
  * Dates and times are in club time, so they're right no matter where the server runs.
  */
 export async function getEvents(): Promise<EventItem[]> {
+  // Temporary homepage preview. Production continues to use Google Calendar.
+  if (process.env.NODE_ENV === "development") {
+    return ["2027-01-15", "2027-01-22", "2027-01-29"].map((date) => ({
+      id: `fishbowl-friday-${date}`,
+      date,
+      title: "Fishbowl Friday",
+      time: "1–3 PM",
+      place: "Fishbowl",
+      tag: "Social",
+      tagHref: "/calendar",
+    }));
+  }
+
   const today = getClubToday();
   const events = await getCalendarEvents();
 
