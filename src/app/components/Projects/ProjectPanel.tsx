@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Project, TeamLabels } from "@/data/projects";
 import Image from "next/image";
-import ArrowIcon from "./ArrowIcon";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 import MeetTheTeam from "./MeetTheTeam";
 import ProjectLoop from "./ProjectLoop";
 
@@ -99,7 +99,7 @@ export default function ProjectPanel({ project, teamLabels }: ProjectPanelProps)
                 className="inline-flex h-12 items-center gap-3 rounded-lg bg-navy px-4 text-[15px] font-medium text-accent-foreground lg:gap-5 lg:px-5 lg:text-base"
               >
                 Visit website
-                <ArrowIcon />
+                <ExternalArrowIcon />
               </a>
             )}
             {project.team && <MeetTheTeam key={project.id} projectId={project.id} team={project.team} labels={teamLabels} />}

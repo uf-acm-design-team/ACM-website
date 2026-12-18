@@ -1,4 +1,4 @@
-import ExternalArrowIcon from "./ExternalArrowIcon";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 
 type CalendarFootnoteProps = {
   link: { label: string; href: string | null };

@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { UPCOMING_COUNT, type CalendarEvent, type CalendarEventType, type CalendarLabels } from "@/data/calendar";
 import { formatEventTime, toDateKey } from "./calendarGrid";
-import ExternalArrowIcon from "./ExternalArrowIcon";
+import ExternalArrowIcon from "../icons/ExternalArrowIcon";
 
 type CalendarUpcomingListProps = {
   events: CalendarEvent[];
