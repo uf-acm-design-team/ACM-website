@@ -12,7 +12,8 @@ export type SponsorLogo = {
   alt: string;
   width: number;
   height: number;
-  alignmentOffsetY?: number;
+  /** Center the lettering independently of accents or artwork, relative to the image height. */
+  alignmentOffsetYPercent?: number;
 };
 
 export type SponsorsProps = {
@@ -87,7 +88,6 @@ export default function Sponsors({ heading, description, action, logos, carousel
 
   return (
     <section id="sponsors" aria-labelledby="sponsors-heading" className="relative mx-auto w-full max-w-360 scroll-mt-24 pt-10 pb-8 font-sans">
-      <div aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-border md:inset-x-10 lg:inset-x-16" />
       <div className="flex flex-col items-start gap-5 px-6 md:flex-row md:items-center md:justify-between md:px-10 lg:px-16">
         <div className="flex flex-col gap-1 md:min-w-0 md:flex-1">
           <h2 id="sponsors-heading" className="font-sans text-base leading-6 font-medium text-muted">{heading}</h2>
@@ -100,7 +100,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
         )}
       </div>
       {logos.length > 0 && (
-        <div className="relative mt-4 border-y border-border">
+        <div className="relative mt-4">
           <div
             ref={viewportRef}
             id="sponsor-carousel"
@@ -124,10 +124,17 @@ export default function Sponsors({ heading, description, action, logos, carousel
                           onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}
                           onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setFocused(logo.name); }}
                           onBlur={() => setFocused(null)}
-                          style={{ translate: `0 ${logo.alignmentOffsetY ?? 0}px` }}
                           className={`flex h-24 w-max items-center justify-center rounded-lg transition-transform duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none ${activeName === logo.name ? "scale-115" : "scale-100"}`}
                         >
-                          <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} draggable={false} className="h-auto max-h-16 w-auto max-w-40 object-contain md:max-h-18 md:max-w-48 lg:max-h-20 lg:max-w-52" />
+                          <Image
+                            src={logo.src}
+                            alt={logo.alt}
+                            width={logo.width}
+                            height={logo.height}
+                            draggable={false}
+                            style={{ translate: `0 ${logo.alignmentOffsetYPercent ?? 0}%` }}
+                            className="h-auto max-h-16 w-auto max-w-40 object-contain md:max-h-18 md:max-w-48 lg:max-h-20 lg:max-w-52"
+                          />
                         </a>
                       </li>
                     );
@@ -138,6 +145,7 @@ export default function Sponsors({ heading, description, action, logos, carousel
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-linear-to-r from-background to-transparent md:w-12" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-linear-to-l from-background to-transparent md:w-12" />
+          <div aria-hidden="true" className="mx-6 h-px bg-border md:mx-10 lg:mx-12" />
         </div>
       )}
     </section>
