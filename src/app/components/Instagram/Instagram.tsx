@@ -58,6 +58,13 @@ export default function Instagram({ content }: InstagramProps) {
 
         {/* Profile card */}
         <div className="flex items-center gap-4 rounded-xl bg-surface-tint p-4 sm:min-h-[120px] sm:gap-5 sm:p-6">
+          <a
+            href={profile.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-w-0 flex-1 items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:gap-5"
+          >
+          </a>
           {profile.avatar ? (
             <Image
               src={profile.avatar}
