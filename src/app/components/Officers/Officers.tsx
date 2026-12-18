@@ -60,7 +60,7 @@ export default function Officers({
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedTeam(filter.id)}
-              className={`${FILTER_BUTTON} ${isSelected ? FILTER_SELECTED : FILTER_UNSELECTED}`}
+              className={`cursor-pointer ${FILTER_BUTTON} ${isSelected ? FILTER_SELECTED : FILTER_UNSELECTED}`}
             >
               {filter.label}
             </button>
