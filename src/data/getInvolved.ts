@@ -13,8 +13,9 @@ export const GET_INVOLVED: GetInvolvedProps = {
     label: "View calendar",
     href: "/calendar",
   },
-  // Replace with { src: "/images/get-involved.jpg", alt: "Describe the photo" }
-  // when a club photo is available. Keep faces in the right two-thirds.
-  photo: null,
+  photo: {
+  src: "/images/get-involved.jpg",
+  alt: "Students and officers at ACM GBM next to projector.",
+},
   photoPlaceholderLabel: "Wide club photo",
 };

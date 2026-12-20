@@ -41,7 +41,7 @@ export default function GetInvolved({
             alt={photo.alt}
             fill
             sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
-            className="-z-10 object-cover object-right"
+            className="-z-10 object-cover object-right-top"
           />
         ) : (
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--color-sky)_0%,transparent_70%)] opacity-[0.055]" aria-hidden="true" />
