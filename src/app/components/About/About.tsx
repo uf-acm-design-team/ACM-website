@@ -74,11 +74,11 @@ export default function About({ content }: AboutProps) {
       <div className="mx-auto max-w-[1312px]">
         <h2
           id="about-heading"
-          className="font-display text-[40px] leading-[46px] font-medium tracking-[-2px] text-navy xl:text-center xl:text-[52px] xl:leading-[60px] xl:tracking-[-0.02em]"
+          className="font-display text-[40px] leading-[46px] font-medium tracking-[-2px] text-center text-navy xl:text-[52px] xl:leading-[60px] xl:tracking-[-0.02em]"
         >
           {heading}
         </h2>
-        <p className="mx-auto mt-8 font-sans text-base leading-6 text-muted xl:mt-5 xl:max-w-[820px] xl:text-center xl:text-[20px] xl:leading-[30px]">
+        <p className="mx-auto mt-8 font-sans text-base leading-6 text-center text-muted xl:mt-5 xl:max-w-[820px] xl:text-[20px] xl:leading-[30px]">
           {body}
         </p>
 
@@ -160,7 +160,7 @@ export default function About({ content }: AboutProps) {
 
           <ul className="mt-12 grid grid-cols-1 gap-y-7 sm:grid-cols-2 sm:gap-x-6 xl:mt-0 xl:block">
             {labels.map(({ id, title, description }) => (
-              <li key={id} className={`xl:absolute xl:w-[320px] ${LABEL_POSITION[id]}`}>
+              <li key={id} className={`mx-auto max-w-81 text-center sm:max-w-none xl:absolute xl:mx-0 xl:w-[320px] xl:text-left ${LABEL_POSITION[id]}`}>
                 <h3
                   className={`font-display text-[22px] leading-[30px] font-medium text-navy xl:tracking-[-0.01em] ${TITLE_SIZE[id]}`}
                 >

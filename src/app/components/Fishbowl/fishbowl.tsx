@@ -27,11 +27,11 @@ export type FishbowlProps = {
 export default function Fishbowl({ heading, intro, cards }: FishbowlProps) {
   return (
     <section
-      className={`${bodyFont.className} mx-auto w-full max-w-360 px-6 pb-16 md:px-10 lg:px-16 lg:pb-24`}
+      className={`${bodyFont.className} mx-auto w-full max-w-360 px-6 pt-14 pb-16 md:px-10 lg:px-16 lg:pt-24 lg:pb-24`}
     >
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-x-10">
         <h2
-          className={`${headingFont.className} text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-navy lg:text-[44px]`}
+          className={`${headingFont.className} text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-navy lg:text-[52px]`}
         >
           {heading}
         </h2>
@@ -40,7 +40,7 @@ export default function Fishbowl({ heading, intro, cards }: FishbowlProps) {
         </p>
       </div>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:mt-16 lg:grid-cols-[minmax(0,37fr)_minmax(0,21fr)_minmax(0,21fr)]">
+      <div className="mt-12 grid gap-10 md:grid-cols-2 lg:mt-20 lg:gap-6 lg:grid-cols-[minmax(0,37fr)_minmax(0,21fr)_minmax(0,21fr)]">
         {cards.map((card, index) => (
           <article
             key={card.title}
@@ -59,14 +59,16 @@ export default function Fishbowl({ heading, intro, cards }: FishbowlProps) {
                 className="object-cover"
               />
             </div>
-            <h3
-              className={`${headingFont.className} text-2xl leading-[1.45] font-medium tracking-[-0.01em] text-navy`}
-            >
-              {card.title}
-            </h3>
-            <p className="text-base leading-6 text-muted">
-              {card.caption}
-            </p>
+            <div className="flex flex-col gap-1">
+              <h3
+                className={`${headingFont.className} text-2xl leading-[1.45] font-medium tracking-[-0.01em] text-navy`}
+              >
+                {card.title}
+              </h3>
+              <p className="text-base leading-6 text-muted">
+                {card.caption}
+              </p>
+            </div>
           </article>
         ))}
       </div>
