@@ -85,19 +85,26 @@ export default function Instagram({ content }: InstagramProps) {
 
             <div className="flex min-w-0 flex-col gap-1">
               <p className="font-display text-[22px] leading-[1.12] font-medium tracking-[-0.01em] text-navy sm:text-[28px]">
-                <a
+                {/* <a
                   href={profile.profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block transition hover:translate-x-0.5 hover:text-ultraviolet hover:underline hover:decoration-[1.5px] hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-x-0"
-                >
+                > */}
                   {profile.name}
-                </a>
+                {/* </a> */}
               </p>
               <p className="flex items-center gap-2 font-sans text-sm leading-6 text-muted sm:text-base">
                 <InstagramGlyph />
                 <span className="truncate">
+                  <a
+                    href={profile.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block transition hover:text-ultraviolet hover:decoration-[1.5px] hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-x-0"
+                  >
                   @{profile.handle}
+                  </a>
                   {/* The 820/402 frames show only the handle. */}
                   <span className="hidden md:inline"> · {profile.subtitle}</span>
                 </span>
