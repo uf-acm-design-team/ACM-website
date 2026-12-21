@@ -33,7 +33,7 @@ export default function UpcomingEvents({ heading, calendar, emptyMessage, events
   return (
     <section
       aria-labelledby="upcoming-events-heading"
-      className="relative mx-auto w-full max-w-360 px-6 pt-10 font-sans md:px-10 lg:px-16"
+      className="relative mx-auto w-full max-w-360 px-6 pt-12 font-sans md:px-10 lg:px-16 lg:pt-16"
     >
       <div className="flex items-center justify-between gap-4">
         <h2 id="upcoming-events-heading" className="font-sans text-base leading-6 font-medium text-muted">

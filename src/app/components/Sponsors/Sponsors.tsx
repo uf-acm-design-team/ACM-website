@@ -87,10 +87,10 @@ export default function Sponsors({ heading, description, action, logos, carousel
   const activeName = hovered ?? focused;
 
   return (
-    <section id="sponsors" aria-labelledby="sponsors-heading" className="relative mx-auto w-full max-w-360 scroll-mt-24 pt-10 pb-8 font-sans">
+    <section id="sponsors" aria-labelledby="sponsors-heading" className="relative mx-auto w-full max-w-360 scroll-mt-24 pt-8 pb-8 font-sans">
       <div className="flex flex-col items-start gap-5 px-6 md:flex-row md:items-center md:justify-between md:px-10 lg:px-16">
         <div className="flex flex-col gap-1 md:min-w-0 md:flex-1">
-          <h2 id="sponsors-heading" className="font-sans text-base leading-6 font-medium text-muted">{heading}</h2>
+          <h2 id="sponsors-heading" className="font-sans text-xl leading-7 font-medium text-navy">{heading}</h2>
           <p className="text-base leading-6 text-muted">{description}</p>
         </div>
         {action.href ? (
