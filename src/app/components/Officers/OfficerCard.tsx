@@ -6,7 +6,7 @@ type OfficerCardProps = {
 };
 
 // At least 138px (Figma); a card only grows when its text doesn't fit, and h-full keeps a row's cards level.
-const CARD = "relative flex h-full min-h-[138px] items-center gap-5 rounded-xl border border-border bg-background p-4";
+const CARD = "hover-lift relative flex h-full min-h-[138px] items-center gap-5 rounded-xl border border-border bg-background p-4";
 
 // LinkedIn "in" logo, drawn in currentColor so it follows the link's text color.
 function LinkedInIcon() {
@@ -41,7 +41,7 @@ export default function OfficerCard({ officer }: OfficerCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${officer.name} on LinkedIn`}
-          className="absolute top-0 right-0 inline-flex size-11 items-start justify-end rounded-xl p-2 text-muted transition-colors duration-200 hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+          className="absolute top-0 right-0 inline-flex size-11 items-start justify-end rounded-xl p-2 text-muted hover-lift hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <LinkedInIcon />
         </a>

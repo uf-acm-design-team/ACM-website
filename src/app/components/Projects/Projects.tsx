@@ -54,7 +54,7 @@ export default function Projects({ projects, heading, subtitle, teamLabels }: Pr
   return (
     <section id="projects" className="mx-auto flex max-w-[1440px] scroll-mt-20 flex-col gap-6 px-6 py-14 md:px-10 lg:gap-10 lg:px-16 lg:pt-24 lg:pb-20">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-        <h2 className="font-display text-4xl font-medium leading-[1.15] tracking-[-0.02em] text-navy sm:text-5xl">
+        <h2 className="font-display text-4xl font-medium leading-[1.15] tracking-[-0.02em] text-navy sm:text-5xl lg:text-[52px]">
           {heading}
         </h2>
         <p className="max-w-[36ch] text-base text-muted sm:text-right lg:text-lg">{subtitle}</p>
