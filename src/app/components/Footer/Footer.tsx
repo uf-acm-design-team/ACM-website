@@ -18,16 +18,16 @@ export default function Footer({ name, links, copyright, location }: FooterProps
     <footer className="relative mx-auto w-full max-w-360 px-6 pt-12 pb-10 font-sans md:px-10 lg:px-16 lg:pt-16">
       <div aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-border md:inset-x-10 lg:inset-x-16" />
 
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4 lg:gap-6">
           <Image
             src={acmFish}
             alt=""
             width={76}
             height={30}
-            className="h-auto w-16 shrink-0 sm:w-24 lg:w-38"
+            className="h-auto w-12 shrink-0 sm:w-16 lg:w-24"
           />
-          <p className="font-display text-5xl leading-none font-medium tracking-[-0.03em] text-navy sm:text-7xl lg:text-[120px]">
+          <p className="font-display text-4xl leading-none font-medium tracking-[-0.03em] text-navy sm:text-5xl lg:text-[72px]">
             {name}
           </p>
         </div>
