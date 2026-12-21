@@ -57,43 +57,59 @@ export default function Instagram({ content }: InstagramProps) {
         </header>
 
         {/* Profile card */}
-        <div className="flex items-center gap-4 rounded-xl bg-surface-tint p-4 sm:min-h-[120px] sm:gap-5 sm:p-6">
-          {profile.avatar ? (
-            <Image
-              src={profile.avatar}
-              alt=""
-              width={64}
-              height={64}
-              className="size-12 shrink-0 rounded-full object-cover sm:size-16"
-            />
-          ) : (
-            <span
+        <div className="flex items-center gap-4 rounded-xl bg-surface-tint p-4 sm:min-h-[120px] sm:gap-5 sm:p-6 sm:pr-10">
+          {/* Each link hugs its own text (or the avatar), so the empty space between them isn't clickable. */}
+          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+            <a
+              href={profile.profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ultraviolet sm:size-16"
+              tabIndex={-1}
+              className="group/avatar relative size-12 shrink-0 rounded-full ring-[3px] ring-indigo/60 ring-offset-[3px] ring-offset-surface-tint transition-shadow duration-200 hover:ring-2 hover:ring-offset-2 motion-reduce:transition-none sm:size-16"
             >
-              <AcmFish className="w-[60%] fill-white" />
-            </span>
-          )}
+              {profile.avatar ? (
+                <Image
+                  src={profile.avatar}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="rounded-full object-cover absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 size-12 transition-[width,height] duration-200 group-hover/avatar:size-[50px] motion-reduce:transition-none motion-reduce:group-hover/avatar:size-12 sm:size-16 sm:group-hover/avatar:size-[66px] sm:motion-reduce:group-hover/avatar:size-16"
+                />
+              ) : (
+                <span className="flex items-center justify-center rounded-full bg-ultraviolet absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 size-12 transition-[width,height] duration-200 group-hover/avatar:size-[50px] motion-reduce:transition-none motion-reduce:group-hover/avatar:size-12 sm:size-16 sm:group-hover/avatar:size-[66px] sm:motion-reduce:group-hover/avatar:size-16">
+                  <AcmFish className="w-[60%] fill-white" />
+                </span>
+              )}
+            </a>
 
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="font-display text-[22px] leading-[1.12] font-medium tracking-[-0.01em] text-navy sm:text-[28px]">
-              {profile.name}
-            </p>
-            <p className="flex items-center gap-2 font-sans text-sm leading-6 text-muted sm:text-base">
-              <InstagramGlyph />
-              <span className="truncate">
-                @{profile.handle}
-                {/* The 820/402 frames show only the handle. */}
-                <span className="hidden md:inline"> · {profile.subtitle}</span>
-              </span>
-            </p>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="font-display text-[22px] leading-[1.12] font-medium tracking-[-0.01em] text-navy sm:text-[28px]">
+                <a
+                  href={profile.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block transition hover:translate-x-0.5 hover:text-ultraviolet hover:underline hover:decoration-[1.5px] hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-x-0"
+                >
+                  {profile.name}
+                </a>
+              </p>
+              <p className="flex items-center gap-2 font-sans text-sm leading-6 text-muted sm:text-base">
+                <InstagramGlyph />
+                <span className="truncate">
+                  @{profile.handle}
+                  {/* The 820/402 frames show only the handle. */}
+                  <span className="hidden md:inline"> · {profile.subtitle}</span>
+                </span>
+              </p>
+            </div>
           </div>
 
           <a
             href={profile.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover-lift inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-instagram px-5 font-sans text-base leading-6 font-medium text-white sm:w-28 sm:px-0"
+            className="hover-lift ml-auto inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-indigo px-5 font-sans text-base leading-6 font-medium text-white sm:h-12 sm:w-36 sm:px-0 sm:text-lg"
           >
             {followLabel}
           </a>
