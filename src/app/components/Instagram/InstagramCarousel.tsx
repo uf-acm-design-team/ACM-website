@@ -207,7 +207,6 @@ export default function InstagramCarousel({
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 400px, (min-width: 640px) 42vw, 80vw"
-                  draggable={false}
                   className="object-cover"
                 />
               ) : (
