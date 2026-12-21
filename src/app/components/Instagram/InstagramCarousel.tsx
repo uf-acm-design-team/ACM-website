@@ -99,6 +99,7 @@ function PostImage({ image, fallbackImage, placeholderLabel }: PostImageProps) {
       alt=""
       fill
       sizes="(min-width: 1024px) 400px, (min-width: 640px) 42vw, 80vw"
+      draggable={false}
       className="object-cover"
       onError={() => setSrc(src === fallbackImage ? undefined : fallbackImage)}
     />
