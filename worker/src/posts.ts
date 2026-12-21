@@ -1,12 +1,15 @@
-// What Instagram sends for each post (only the fields we'll ask for).
-export type InstagramMedia = {
-    id: string;
-    caption?: string;
-    media_type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM";
-    media_url?: string;
-    thumbnail_url?: string;
-    permalink: string;
-  };
+// What Behold sends for each post (only the fields we use).
+export type BeholdPost = {
+  id: string;
+  permalink: string;
+  mediaType: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM";
+  mediaUrl?: string | null;
+  thumbnailUrl?: string;
+  altText?: string;
+  caption?: string;
+  prunedCaption?: string;
+  sizes?: { medium?: { mediaUrl: string } };
+};
   
   // What the website expects. Keep in sync with InstagramPost in src/data/instagram.ts.
   export type FeedPost = {
@@ -26,13 +29,20 @@ export type InstagramMedia = {
     return text.length > ALT_MAX ? `${text.slice(0, ALT_MAX).trimEnd()}…` : text;
   }
   
-  function toFeedPost(media: InstagramMedia): FeedPost | null {
-    const image = media.media_type === "VIDEO" ? media.thumbnail_url : media.media_url;
+  function toFeedPost(media: BeholdPost): FeedPost | null {
+    // Behold's resized copy first. A video's own mediaUrl is an .mp4, so only use it for non-videos.
+    const rawImage = media.mediaType === "VIDEO" ? undefined : media.mediaUrl;
+    const image = media.sizes?.medium?.mediaUrl ?? media.thumbnailUrl ?? rawImage;
     if (!image) return null;
-    return { id: media.id, href: media.permalink, alt: toAlt(media.caption), image };
+    return {
+      id: media.id,
+      href: media.permalink,
+      alt: toAlt(media.altText ?? media.prunedCaption),
+      image,
+    };
   }
   
-  export function toFeed(items: InstagramMedia[]): FeedPost[] {
+  export function toFeed(items: BeholdPost[]): FeedPost[] {
     return items
       .map(toFeedPost)
       .filter((post): post is FeedPost => post !== null)

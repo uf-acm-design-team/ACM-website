@@ -114,7 +114,7 @@ function isFeedPost(value: unknown): value is FeedPost {
 function isAllowedImage(image: string): boolean {
   try {
     const { protocol, hostname } = new URL(image);
-    return protocol === "https:" && INSTAGRAM_IMAGE_HOSTS.some((host) => hostname.endsWith(`.${host}`));
+    return protocol === "https:" && INSTAGRAM_IMAGE_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
   } catch {
     return false;
   }

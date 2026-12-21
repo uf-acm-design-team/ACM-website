@@ -7,7 +7,7 @@ binding = "INSTAGRAM"
 id = "f2e2d5737ec5467f82b57817bbb160b7"
 
 [triggers]
-crons = ["0 * * * *", "15 9 * * *"]
+crons = ["0 22 * * *", "15 22 * * *"]
 
 [dev]
 port = 8787

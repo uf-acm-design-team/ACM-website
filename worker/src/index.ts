@@ -1,7 +1,7 @@
 import { refreshFeed, FEED_KEY } from "./feed";
 
-const HOURLY = "0 * * * *";
-const DAILY = "15 9 * * *";
+const REFRESH = "0 22 * * *";
+const DAILY = "15 22 * * *";
 
 export default {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -25,7 +25,7 @@ export default {
     },
 
     async scheduled(controller: ScheduledController, env: Env): Promise<void> {
-        if (controller.cron === HOURLY) {
+        if (controller.cron === REFRESH) {
           await refreshFeed(env);
         }
         if (controller.cron === DAILY) {
