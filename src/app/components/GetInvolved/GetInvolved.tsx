@@ -34,20 +34,24 @@ export default function GetInvolved({
       </div>
 
       {/* Figma: 1312 × 560 photo band; 500px panel inset 40px. */}
-      <div className="relative isolate overflow-hidden rounded-[20px] bg-surface ring-1 ring-border lg:h-140">
+      <div className="relative isolate overflow-hidden rounded-[20px] bg-surface ring-1 ring-border md:h-140">
         {photo ? (
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
-            className="-z-10 object-cover object-right-top"
-          />
+          <>
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
+              className="-z-10 object-cover object-right-top"
+            />
+            {/* dims the photo so the card stands out; comes after the image so it paints on top of it */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-navy/30" />
+          </>
         ) : (
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--color-sky)_0%,transparent_70%)] opacity-[0.055]" aria-hidden="true" />
         )}
 
-        <div className="relative flex h-60 items-center justify-center lg:absolute lg:inset-0 lg:h-auto">
+        <div className="relative flex h-60 items-center justify-center md:absolute md:inset-0 md:h-auto">
           {!photo && (
             <div className="flex flex-col items-center gap-4 text-center text-base leading-6 text-placeholder">
               <Image src={photoPlaceholder} alt="" width={44} height={36} />
@@ -56,7 +60,7 @@ export default function GetInvolved({
           )}
         </div>
 
-        <div className="relative m-4 flex flex-col items-start gap-5 rounded-2xl border border-border bg-surface/98 px-6 py-8 shadow-[0_8px_24px_0_var(--color-navy)] shadow-navy/8 sm:m-10 sm:px-8 sm:py-10 lg:absolute lg:bottom-10 lg:left-10 lg:m-0 lg:w-125">
+        <div className="relative m-4 flex flex-col items-start gap-5 rounded-2xl border border-border bg-surface/98 px-6 py-8 shadow-[0_8px_24px_0_var(--color-navy)] shadow-navy/8 sm:m-10 sm:px-8 sm:py-10 md:absolute md:bottom-10 md:left-10 md:m-0 md:w-125">
           <h2 className="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-navy lg:text-[44px] lg:leading-[51px]">
             {heading}
           </h2>
