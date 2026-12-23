@@ -42,7 +42,7 @@ export default function Officers({
       className="mx-auto flex max-w-[1440px] scroll-mt-20 flex-col gap-12 px-6 py-14 md:px-10 lg:px-16 lg:py-24"
     >
       <div className="relative flex flex-col items-center gap-4 text-center">
-        <h2 className="font-display text-5xl leading-[1.15] tracking-[-0.02em] text-navy">{heading}</h2>
+        <h2 className="font-display text-5xl lg:text-[52px] leading-[1.15] tracking-[-0.02em] text-navy">{heading}</h2>
         <p className="font-display text-[26px] leading-[34px] font-medium tracking-[-0.01em] text-navy lg:absolute lg:right-0 lg:bottom-0">
           {year}
         </p>
@@ -60,7 +60,7 @@ export default function Officers({
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedTeam(filter.id)}
-              className={`cursor-pointer ${FILTER_BUTTON} ${isSelected ? FILTER_SELECTED : FILTER_UNSELECTED}`}
+              className={`hover-lift cursor-pointer ${FILTER_BUTTON} ${isSelected ? FILTER_SELECTED : FILTER_UNSELECTED}`}
             >
               {filter.label}
             </button>
