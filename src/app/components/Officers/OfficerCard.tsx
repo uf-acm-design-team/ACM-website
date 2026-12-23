@@ -6,7 +6,7 @@ type OfficerCardProps = {
 };
 
 // At least 138px (Figma); a card only grows when its text doesn't fit, and h-full keeps a row's cards level.
-const CARD = "hover-lift relative flex h-full min-h-[138px] items-center gap-5 rounded-xl border border-border bg-background p-4";
+const CARD = "relative flex h-full min-h-[138px] items-center gap-5 rounded-xl border border-border bg-background p-4";
 
 // LinkedIn "in" logo, drawn in currentColor so it follows the link's text color.
 function LinkedInIcon() {
