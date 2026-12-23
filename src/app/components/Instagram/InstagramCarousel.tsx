@@ -32,6 +32,9 @@ function measure(track: HTMLElement): CarouselState {
   return { count, index, atStart: left <= 1, atEnd };
 }
 
+/** Pixels the mouse must move before a press turns into a drag (so plain clicks still open posts). */
+const DRAG_THRESHOLD = 5;
+
 function scrollBehavior(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
@@ -151,6 +154,51 @@ export default function InstagramCarousel({
     };
   }, [posts.length]);
 
+  // Mouse drag-to-scroll. Touch already scrolls natively, so this only handles the mouse.
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef({ pressed: false, moved: false, startX: 0, startScroll: 0 });
+
+  const endDrag = () => {
+    drag.current.pressed = false;
+    setDragging(false);
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
+    const track = trackRef.current;
+    if (!track || e.pointerType !== "mouse" || e.button !== 0) return;
+    drag.current = { pressed: true, moved: false, startX: e.clientX, startScroll: track.scrollLeft };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLUListElement>) => {
+    const track = trackRef.current;
+    const state = drag.current;
+    if (!track || !state.pressed) return;
+    // The button was released outside the track before the drag started.
+    if ((e.buttons & 1) === 0) {
+      endDrag();
+      return;
+    }
+
+    const distance = e.clientX - state.startX;
+    if (!state.moved && Math.abs(distance) > DRAG_THRESHOLD) {
+      state.moved = true;
+      setDragging(true);
+      // Keep receiving moves if the mouse leaves the track. Only after the threshold, so clicks still reach the links.
+      track.setPointerCapture(e.pointerId);
+    }
+    if (state.moved) track.scrollLeft = state.startScroll - distance;
+  };
+
+  // After a drag, the mouse-up would otherwise count as a click and open the post under the cursor.
+  const onClickCapture = (e: React.MouseEvent<HTMLUListElement>) => {
+    if (!drag.current.moved) return;
+    drag.current.moved = false;
+    // detail is 0 for keyboard-triggered clicks (Enter on a focused tile), which must still work.
+    if (e.detail === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   const scrollByStep = (direction: 1 | -1) => {
     const track = trackRef.current;
     if (!track) return;
@@ -158,13 +206,21 @@ export default function InstagramCarousel({
   };
 
   const arrowClass =
-    "flex size-14 items-center justify-center rounded-full border border-border bg-surface-tint transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-40";
+    "flex size-14 items-center justify-center rounded-full border border-border bg-surface-tint hover-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-40 disabled:hover:translate-none disabled:hover:filter-none";
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
       <ul
         ref={trackRef}
-        className="-my-3 flex snap-x snap-mandatory gap-6 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={onClickCapture}
+        // Snapping is off while dragging, or it fights the scroll position; releasing snaps to the nearest card.
+        className={`-my-3 flex gap-6 overflow-x-auto py-3 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          dragging ? "snap-none cursor-grabbing [&_a]:cursor-grabbing" : "snap-x snap-mandatory cursor-grab"
+        }`}
       >
         {posts.map((post) => (
           <li key={post.id} className="w-[80%] shrink-0 snap-start sm:w-[42%] lg:w-[400px]">
@@ -173,6 +229,7 @@ export default function InstagramCarousel({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={post.alt}
+              draggable={false}
               className="hover-lift relative flex aspect-square flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <PostImage image={post.image} fallbackImage={post.fallbackImage} placeholderLabel={placeholderLabel} />

@@ -44,7 +44,7 @@ export default function Instagram({ content }: InstagramProps) {
     >
       {/* Top padding lives inside the wrapper so its border is Figma's 1312-wide section hairline. */}
       <div className="mx-auto flex max-w-[1312px] flex-col gap-6 border-t border-border pt-16 sm:gap-8 sm:pt-20 xl:pt-24">
-        <header className="flex flex-col gap-3 sm:gap-4">
+        <header className="flex flex-col gap-3 text-center sm:gap-4 sm:text-left">
           <h2
             id="instagram-heading"
             className="font-display text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-navy sm:text-[44px] xl:text-[52px]"
