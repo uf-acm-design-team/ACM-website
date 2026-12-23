@@ -4,10 +4,17 @@ export type Project = {
     title: string; 
     description: string;
     dates?: string;
+    semester?: string; /* this version's name in the semester dropdown */
+    pastVersions?: ProjectVersion[]; /* earlier semesters; adds the dropdown */
     tech?: string[];
     images: ProjectImage[];
     websiteHref?: string;
     team?: ProjectTeam;
+};
+
+/* an earlier semester of a project: same panel, no tab of its own */
+export type ProjectVersion = Omit<Project, "tabLabel" | "pastVersions" | "semester"> & {
+    semester: string;
 };
 
 export type ProjectImage = {
@@ -40,10 +47,10 @@ export const PROJECTS_SUBTITLE = "Projects from the UF ACM design team.";
 export const PROJECTS: Project[] = [
     { // Need to add team link if doing it
         id: "acm-website",
-        tabLabel: "Fall 2026 ACM Website Redesign",
+        tabLabel: "ACM Website Design",
         title: "Fall 2026 UF ACM Website",
         description: "The digital home for our community, designed and built by students.",
-        dates: "Fall 2026 – present",
+        semester: "Fall 2026",
         tech: ["Next.js", "Tailwind CSS", "TypeScript", "Figma"],
         images: [
             {
@@ -56,6 +63,26 @@ export const PROJECTS: Project[] = [
             leads: ["Alvin Cabe", "David Gonzalez"],
             members: ["Siddharth Bandaru", "Braydin Gadouas", "Sanjith Gopinath", "Rudra Tuljapurkar","Alona Virichenko","Bryce Williams"],
         },
+        pastVersions: [
+            {
+                id: "acm-website-fall-2024",
+                semester: "Fall 2024",
+                title: "First UF ACM Website Redesign",
+                description: "The first UF ACM website redesign, built in Fall 2024.",
+                images: [
+                    {
+                        src: "/projects/acm-website-fall-2024.jpg",
+                        alt: "Current UF ACM homepage with the Association for Computing Machinery heading and a blue-purple network graphic.",
+                        loop: "/projects/acm-website-fall-2024.mp4",
+                    },
+                ],
+                websiteHref: "https://uf-acm.com/",
+                team: {
+                    leads: ["Jason Tenczar", "Alex Fisher"],
+                    members: ["Alex Klein", "Kevin Newbold"],
+                },
+            },
+        ],
     },
     { // Need to add website and team link if doing it
         id: "acm-checkin",
@@ -109,25 +136,6 @@ export const PROJECTS: Project[] = [
                 "Mukul Vinoid",
                 "Jacob Frankel",
             ],
-        },
-    },
-    {
-        id: "acm-website-fall-2024",
-        tabLabel: "Fall 2024 ACM Website Redesign",
-        title: "First UF ACM Website Redesign",
-        description: "The first UF ACM website redesign, built in Fall 2024.",
-        dates: "Fall 2024",
-        images: [
-            {
-                src: "/projects/acm-website-fall-2024.jpg",
-                alt: "Current UF ACM homepage with the Association for Computing Machinery heading and a blue-purple network graphic.",
-                loop: "/projects/acm-website-fall-2024.mp4",
-            },
-        ],
-        websiteHref: "https://uf-acm.com/",
-        team: {
-            leads: ["Jason Tenczar", "Alex Fisher"],
-            members: ["Alex Klein", "Kevin Newbold"],
         },
     },
 ];
