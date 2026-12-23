@@ -28,7 +28,7 @@ export default function Hero({ content = HERO }: HeroProps) {
   const { titleLines, tagline, buttons } = content;
 
   return (
-    <section className="relative isolate flex min-h-[125vh] flex-col items-center justify-start overflow-hidden px-4 pt-16 sm:pt-[22vh] text-center">
+    <section className="relative isolate flex min-h-screen flex-col items-center justify-start overflow-hidden px-4 pt-16 sm:pt-[22vh] text-center">
       <div
         aria-hidden="true"
         data-hero-wave

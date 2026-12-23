@@ -15,19 +15,19 @@ export type FooterProps = {
 
 export default function Footer({ name, links, copyright, location }: FooterProps) {
   return (
-    <footer className="relative mx-auto w-full max-w-360 px-6 pt-12 pb-10 font-sans md:px-10 lg:px-16 lg:pt-16">
+    <footer className="relative mx-auto w-full max-w-360 px-6 pt-6 pb-5 font-sans md:px-10 lg:px-16 lg:pt-8">
       <div aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-border md:inset-x-10 lg:inset-x-16" />
 
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-4 lg:gap-6">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-3 lg:gap-4">
           <Image
             src={acmFish}
             alt=""
             width={76}
             height={30}
-            className="h-auto w-12 shrink-0 sm:w-16 lg:w-24"
+            className="h-auto w-12 shrink-0 lg:w-16"
           />
-          <p className="font-display text-4xl leading-none font-medium tracking-[-0.03em] text-navy sm:text-5xl lg:text-[72px]">
+          <p className="font-display text-4xl leading-none font-medium tracking-[-0.03em] text-navy lg:text-5xl">
             {name}
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function Footer({ name, links, copyright, location }: FooterProps
         </nav>
       </div>
 
-      <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 text-sm leading-5 text-muted lg:flex-row lg:justify-between">
+      <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4 text-sm leading-5 text-muted lg:flex-row lg:justify-between">
         <p>{copyright}</p>
         <p>{location}</p>
       </div>
