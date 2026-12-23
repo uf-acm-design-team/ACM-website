@@ -75,6 +75,37 @@ function ArrowIcon({ direction }: { direction: keyof typeof ARROW_PATHS }) {
   );
 }
 
+type PostImageProps = {
+  image?: InstagramPost["image"];
+  fallbackImage?: string;
+  placeholderLabel: string;
+};
+
+function PostImage({ image, fallbackImage, placeholderLabel }: PostImageProps) {
+  const [src, setSrc] = useState(image);
+
+  if (!src) {
+    return (
+      <>
+        <PictureIcon />
+        <span className="font-sans text-base leading-6 text-muted">{placeholderLabel}</span>
+      </>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt=""
+      fill
+      sizes="(min-width: 1024px) 400px, (min-width: 640px) 42vw, 80vw"
+      draggable={false}
+      className="object-cover"
+      onError={() => setSrc(src === fallbackImage ? undefined : fallbackImage)}
+    />
+  );
+}
+
 type InstagramCarouselProps = {
   posts: InstagramPost[];
   placeholderLabel: string;
@@ -144,20 +175,7 @@ export default function InstagramCarousel({
               aria-label={post.alt}
               className="hover-lift relative flex aspect-square flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {post.image ? (
-                <Image
-                  src={post.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 42vw, 80vw"
-                  className="object-cover"
-                />
-              ) : (
-                <>
-                  <PictureIcon />
-                  <span className="font-sans text-base leading-6 text-muted">{placeholderLabel}</span>
-                </>
-              )}
+              <PostImage image={post.image} fallbackImage={post.fallbackImage} placeholderLabel={placeholderLabel} />
             </a>
           </li>
         ))}

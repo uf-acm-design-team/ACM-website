@@ -44,3 +44,6 @@ next-env.d.ts
 #AI
 AGENTS.md
 CLAUDE.md
+
+# Instagram images saved by scripts/instagram-snapshot.mjs at build time
+/public/instagram/snapshot/
