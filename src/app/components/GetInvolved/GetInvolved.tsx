@@ -36,13 +36,17 @@ export default function GetInvolved({
       {/* Figma: 1312 × 560 photo band; 500px panel inset 40px. */}
       <div className="relative isolate overflow-hidden rounded-[20px] bg-surface ring-1 ring-border md:h-140">
         {photo ? (
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
-            className="-z-10 object-cover object-right-top"
-          />
+          <>
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 1440px) 1312px, (min-width: 1024px) calc(100vw - 128px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
+              className="-z-10 object-cover object-right-top"
+            />
+            {/* dims the photo so the card stands out; comes after the image so it paints on top of it */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-navy/30" />
+          </>
         ) : (
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--color-sky)_0%,transparent_70%)] opacity-[0.055]" aria-hidden="true" />
         )}
