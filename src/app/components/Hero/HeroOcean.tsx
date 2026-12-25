@@ -12,10 +12,11 @@ import {
 
 /*
  * Ambient motion layer for the hero. It does not draw any background of its
- * own: the existing wave artwork (public/hero/wave.svg, rendered in Hero.tsx
- * inside [data-hero-wave]) is left exactly as designed and only drifts very
- * slowly. Small, relaxed schools of ACM fish swim along the purple band, each
- * leaving a faint wake of soft curls.
+ * own: the wave artwork (wave.svg's three bands, drawn in Hero.tsx inside
+ * [data-hero-wave], one [data-wave-band] each) keeps its design; each band just
+ * swells, bobs and sways on its own rhythm, so they roll past each other like
+ * water. Small, relaxed schools of ACM fish swim along the main purple band,
+ * riding its swell, each leaving a faint wake of soft curls.
  *
  * Performance: nothing is simulated per frame. The motion is a hardcoded,
  * seamless 60 s loop: a fixed schedule of schools (SCHEDULE) and seeded
@@ -28,7 +29,7 @@ import {
  *
  * Why the loop is seamless: every input repeats every 60 s. Schools respawn
  * at the same second with the same seed, everything per school is driven by
- * its own elapsed time, and the wave drift's periods all divide 60 s. The
+ * its own elapsed time, and every wave band's motion periods divide 60 s. The
  * bake runs two loops and records the second, so the short-memory parts
  * (separation nudges, smoothed velocity, fades) have settled into the cycle.
  */
@@ -57,6 +58,13 @@ const BAND_THICKNESS = 277.127; // bottom edge = top edge shifted down by this
 const FISH_DEPTH = 0.15; // fraction of the band below its top edge
 const VB = { x: -300, y: -300, w: 2624, h: 1591 };
 const MIN_BOX_WIDTH = 1.68; // wave box min width relative to hero width (min-w-[168%])
+// The swell stretches the wave box vertically around the middle of the band's
+// top curve (halfway between the highest and lowest WAVE_TOP points), as a fraction of
+// the box height: that line stays put while the peaks and troughs move.
+const SWELL_ANCHOR =
+  ((Math.min(...WAVE_TOP.map(([, y]) => y)) + Math.max(...WAVE_TOP.map(([, y]) => y))) / 2 - VB.y) /
+  VB.h;
+const SWELL_ORIGIN = `50% ${Math.round(SWELL_ANCHOR * 1e5) / 1e3}%`; // transform-origin
 
 // The fish model (shape, tail joint, wag angles) lives in ../Fish/AcmFish, shared
 // with the About bowl. Everything below is tuned to the Hero wave.
@@ -218,14 +226,39 @@ function samplePath(w: number, h: number, boxW: number) {
   return { L, n, step, lut };
 }
 
-// Very slow, uneven drift of the whole wave (px). Periods all divide 60 s so
-// it loops with the fish; each swell takes ~10 s.
-function drift(t: number) {
+// How one wave band moves. Each swell (every `swellT` s) the band stretches
+// vertically around SWELL_ANCHOR by up to `stretch` (peaks rise, troughs dip)
+// while sliding up to `sway` px sideways, a quarter-cycle apart, so the crest
+// rolls forward as it rises and back as it falls, like water. On top: a bob of
+// `bob` px every `bobT` s, plus a slower, weaker swell so no two swells look the
+// same. Every period divides 60 s, so it all loops with the fish.
+type BandMotion = {
+  swellT: number;
+  stretch: number;
+  sway: number;
+  bobT: number;
+  bob: number;
+  phase: number;
+};
+type Drift = { x: number; y: number; s: number };
+// The main band, which the fish ride. Its swell is ~12% at most (the highest
+// peak travels ~70px on desktop) and a little faster than the others.
+const MAIN_BAND: BandMotion = { swellT: 6, stretch: 0.09, sway: 26, bobT: 10, bob: 12, phase: 0 };
+// The two faint bands, on their own rhythms so they drift across the main one.
+const FAINT_BANDS: Record<string, BandMotion> = {
+  back: { swellT: 7.5, stretch: 0.08, sway: 22, bobT: 12, bob: 10, phase: 2.1 },
+  left: { swellT: 5, stretch: 0.07, sway: 18, bobT: 15, bob: 9, phase: 4.2 },
+};
+function drift(t: number, m: BandMotion = MAIN_BAND): Drift {
+  const a = (TAU * t) / m.swellT + m.phase;
   return {
-    x: 6 * Math.sin((TAU * t) / 60) + 3 * Math.sin((TAU * t) / 20 + 1.3),
-    y: 8 * Math.sin((TAU * t) / 10) + 4 * Math.sin((TAU * t) / 30 + 0.8),
+    x: m.sway * (Math.cos(a) + 0.25 * Math.sin((TAU * t) / 30 + m.phase)),
+    y: m.bob * (Math.sin((TAU * t) / m.bobT + m.phase) + 0.5 * Math.sin((TAU * t) / 30 + 0.8 + m.phase)),
+    s: 1 + m.stretch * (Math.sin(a) + 0.25 * Math.sin((TAU * t) / 20 + 0.6 + m.phase)),
   };
 }
+const bandTransform = (d: Drift) =>
+  `translate3d(${Math.round(d.x * 10) / 10}px,${Math.round(d.y * 10) / 10}px,0) scaleY(${d.s.toFixed(4)})`;
 
 // A slightly different school layout per seed: rows of uneven gaps, fish at
 // different depths below the surface, one of the front row drifting ahead.
@@ -254,6 +287,7 @@ type Geo = {
   W: number;
   L: number;
   bandPx: number;
+  anchorY: number; // hero px the swell stretches around
   entryS: number;
   lut: Float32Array;
   step: number;
@@ -304,7 +338,7 @@ type FishTrack = {
   tail: Peak[]; // tail angle at each swing extreme (deg), plus both loop ends
   curls: CurlEvent[];
 };
-type Baked = { fish: FishTrack[]; wave: Float32Array };
+type Baked = { fish: FishTrack[]; wave: Float32Array }; // wave: per keyframe x, y, swell
 
 // Run the school simulation for two loops and record the second.
 function* bake(g: Geo): Generator<void, Baked, void> {
@@ -364,7 +398,7 @@ function* bake(g: Geo): Generator<void, Baked, void> {
     tail: [],
     curls: [],
   }));
-  const wave = new Float32Array((KEYS + 1) * 2);
+  const wave = new Float32Array((KEYS + 1) * 3);
   // What happens right after the loop ends, per fish: x, y, heading, opacity.
   const cont = fish.map(() => new Float32Array((BLEND_KEYS + 1) * 4));
 
@@ -499,7 +533,8 @@ function* bake(g: Geo): Generator<void, Baked, void> {
     f.beat += (dt * TAU * (1 + 0.4 * sc.slope) * f.beatMul) / f.sway;
   };
 
-  const positionFish = (f: Fish, off: Pt) => {
+  // Where the fish is this step, riding the wave as it bobs and swells (off).
+  const positionFish = (f: Fish, off: Drift) => {
     if (!f.active) {
       f.inPath = false;
       return;
@@ -520,18 +555,22 @@ function* bake(g: Geo): Generator<void, Baked, void> {
       1.5 * Math.sin((TAU * e) / c2 + f.phase);
 
     const si = sc.s + along;
-    const target = headingAt(g, si);
+    // The swell stretches the wave vertically by off.s around g.anchorY, so
+    // the path's slope steepens or flattens by the same factor.
+    const rest = headingAt(g, si);
+    const target = Math.atan2(off.s * Math.sin(rest), Math.cos(rest));
     f.pathHeading = target;
     if (Number.isNaN(f.heading)) f.heading = target;
 
     const p = pointAt(g, si);
+    const py = g.anchorY + (p.y - g.anchorY) * off.s;
     const plan = SCHEDULE[f.school];
     const lane = Math.max(
       0,
       plan.lane + LANE_DRIFT * Math.sin((TAU * e) / (47 + f.school * 9) + f.school * 1.7),
     );
     f.x = p.x + off.x - Math.sin(target) * across + f.push.x;
-    f.y = p.y + off.y + Math.cos(target) * across + lane * g.bandPx + f.push.y;
+    f.y = py + off.y + Math.cos(target) * across + lane * g.bandPx * off.s + f.push.y;
     f.inPath = si > -60 && si < g.L + 60;
   };
 
@@ -688,9 +727,10 @@ function* bake(g: Geo): Generator<void, Baked, void> {
       }
     });
     if (rec && (n - STEPS) % KEY_EVERY === 0) {
-      const k = ((n - STEPS) / KEY_EVERY) * 2;
+      const k = ((n - STEPS) / KEY_EVERY) * 3;
       wave[k] = off.x;
       wave[k + 1] = off.y;
+      wave[k + 2] = off.s;
     }
   }
   for (const tr of tracks) tr.tail.sort((a, b) => a.t - b.t);
@@ -789,6 +829,7 @@ export default function HeroOcean() {
     if (!root || !section) return;
 
     const wave = section.querySelector<HTMLElement>("[data-hero-wave]");
+    const bands = wave ? [...wave.querySelectorAll<HTMLElement>("[data-wave-band]")] : [];
     const fishLayer = root.querySelector<HTMLElement>("[data-ocean-fish]")!;
     const pushEls = [...root.querySelectorAll<HTMLElement>("[data-push]")];
     const fishEls = pushEls.map((p) => p.querySelector<HTMLElement>("[data-fish]")!);
@@ -804,7 +845,7 @@ export default function HeroOcean() {
     let baked: Baked | null = null;
     let size = { w: 0, h: 0 };
     let faded = false;
-    let waveEase: Animation | null = null;
+    const waveEase: Animation[] = [];
     let inView = true;
 
     // Fish dim behind the buttons and behind the tagline's actual lines of
@@ -853,7 +894,17 @@ export default function HeroOcean() {
       const obstacles = measureObstacles();
       lastObstacles = obstacles;
       size = { w: W, h };
-      return { W, L, bandPx: (BAND_THICKNESS / VB.h) * h, entryS: lo, lut, step, n, obstacles };
+      return {
+        W,
+        L,
+        bandPx: (BAND_THICKNESS / VB.h) * h,
+        anchorY: SWELL_ANCHOR * h,
+        entryS: lo,
+        lut,
+        step,
+        n,
+        obstacles,
+      };
     };
 
     const teardown = () => {
@@ -933,12 +984,18 @@ export default function HeroOcean() {
         }
         if (next === POOL) {
           next++;
-          if (wave) {
+          // The main band moves exactly as baked (the fish rode that); the
+          // faint bands on their own rhythms. Keyframe k is loop time k·LOOP/KEYS.
+          for (const band of bands) {
+            const name = band.dataset.waveBand!;
             const kf: Keyframe[] = [];
             for (let k = 0; k <= KEYS; k++) {
-              kf.push({ transform: `translate3d(${r(b.wave[k * 2])}px,${r(b.wave[k * 2 + 1])}px,0)` });
+              const [x, y, s] = b.wave.subarray(k * 3, k * 3 + 3);
+              const d = name === "main" ? { x, y, s } : drift((k * LOOP) / KEYS, FAINT_BANDS[name]);
+              kf.push({ transform: bandTransform(d) });
             }
-            make(wave, kf);
+            band.style.transformOrigin = SWELL_ORIGIN;
+            make(band, kf);
           }
           return true;
         }
@@ -973,20 +1030,26 @@ export default function HeroOcean() {
         if (!faded) {
           faded = true;
           root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN, easing: "ease-out" });
-          // The loop starts at START_AT, where the wave's drift is already a
-          // few px off rest, so starting the drift would snap the wave. Ease the
-          // artwork inside the drifting box from rest into the drift instead.
-          // (On the image, not the box, so a later rebuild of the box's drift
-          // animation can't override it.)
-          const art = wave?.querySelector<HTMLElement>("img");
-          if (art) {
-            const d = drift(startMs / 1000);
-            waveEase = art.animate(
-              [
-                { transform: `translate3d(${r(-d.x)}px,${r(-d.y)}px,0)` },
-                { transform: "translate3d(0,0,0)" },
-              ],
-              { duration: WAVE_EASE_IN, easing: "cubic-bezier(0.45,0,0.2,1)" },
+          // The loop starts at START_AT, where every band is already off rest,
+          // so starting the motion would snap the wave. Ease each band's art
+          // from rest into its motion instead, by starting it on the exact
+          // inverse of the band's transform (same origin). (On the art inside,
+          // not the band, so a later rebuild of the band's animation can't
+          // override it.)
+          for (const band of bands) {
+            const art = band.querySelector<HTMLElement>("[data-wave-art]");
+            if (!art) continue;
+            const name = band.dataset.waveBand!;
+            const d = drift(startMs / 1000, name === "main" ? MAIN_BAND : FAINT_BANDS[name]);
+            art.style.transformOrigin = SWELL_ORIGIN;
+            waveEase.push(
+              art.animate(
+                [
+                  { transform: `scaleY(${(1 / d.s).toFixed(4)}) translate3d(${r(-d.x)}px,${r(-d.y)}px,0)` },
+                  { transform: "scaleY(1) translate3d(0,0,0)" },
+                ],
+                { duration: WAVE_EASE_IN, easing: "cubic-bezier(0.45,0,0.2,1)" },
+              ),
             );
           }
         }
@@ -1154,7 +1217,7 @@ export default function HeroOcean() {
 
     return () => {
       disposed = true;
-      waveEase?.cancel();
+      waveEase.forEach((a) => a.cancel());
       cancelBuild();
       teardown();
       cancelAnimationFrame(cursorRaf);
