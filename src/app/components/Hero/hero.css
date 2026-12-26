@@ -1,17 +1,26 @@
-
+/* Hero text entrance: drop + fade, and a blur that clears by 60%. Kept as two animations
+   because browsers can't run a blur on the compositor, and one animation holding all three
+   would drag the drop and fade onto the busy main thread with it. */
 @keyframes hero-drop {
   from {
     opacity: 0;
     transform: translate3d(0, -20px, 0);
-    filter: blur(4px);
   }
   60% {
     opacity: 1;
-    filter: blur(0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-blur {
+  from {
+    filter: blur(4px);
+  }
+  60%,
+  to {
     filter: blur(0);
   }
 }
