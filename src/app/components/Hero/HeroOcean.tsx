@@ -850,9 +850,18 @@ export default function HeroOcean() {
 
     // Fish dim behind the buttons and behind the tagline's actual lines of
     // text (not its whole box, which is much wider than the words). Rects
-    // include transforms, so they are only final once the entrance animation
-    // has finished and the fonts have loaded (see `settle` below).
+    // are only final once the fonts have loaded (see `settle` below).
     let lastObstacles: DOMRect[] = [];
+    // They are measured where the text will land, not where the entrance drop
+    // has it right now, so the loop isn't rebuilt when the drop ends.
+    const dropOffset = (el: Element) => {
+      let y = 0;
+      for (let n: Element | null = el; n && n !== section; n = n.parentElement) {
+        const { transform } = getComputedStyle(n);
+        if (transform !== "none") y += new DOMMatrix(transform).m42;
+      }
+      return y;
+    };
     const measureObstacles = (): DOMRect[] => {
       const base = section.getBoundingClientRect();
       return [...section.querySelectorAll("[data-hero-obstacle]")].flatMap((el) => {
@@ -864,8 +873,9 @@ export default function HeroOcean() {
         } else {
           rects = [el.getBoundingClientRect()];
         }
+        const drop = dropOffset(el);
         return rects.map(
-          (b) => new DOMRect(b.left - base.left, b.top - base.top, b.width, b.height),
+          (b) => new DOMRect(b.left - base.left, b.top - base.top - drop, b.width, b.height),
         );
       });
     };
@@ -1177,10 +1187,10 @@ export default function HeroOcean() {
     ro.observe(section);
 
     // The first bake runs right away so the fish appear without waiting, but
-    // the tagline and buttons are still sliding in (hero-drop) and the fonts
-    // may still be loading, so the dim zones it measured can be off. Once both
-    // have settled, re-measure and re-bake only if something actually moved;
-    // finish() swaps the new loop in at the same point in time.
+    // the fonts may still be loading, so the dim zones it measured can be off.
+    // Once they have, re-measure and re-bake only if something actually moved;
+    // finish() swaps the new loop in at the same point in time. (The entrance
+    // drop doesn't count: measureObstacles ignores it.)
     let disposed = false;
     let fontTimer = 0;
     const settle = () => {
@@ -1189,12 +1199,7 @@ export default function HeroOcean() {
       if (sameRects(measureObstacles(), lastObstacles)) return;
       build();
     };
-    const drops = section
-      .getAnimations({ subtree: true })
-      .filter(
-        (a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName === "hero-drop",
-      );
-    Promise.allSettled([document.fonts.ready, ...drops.map((a) => a.finished)]).then(settle);
+    document.fonts.ready.then(settle);
     // A font that finishes loading later (e.g. a late font swap) reflows the text too.
     const onFontsLoaded = () => {
       window.clearTimeout(fontTimer);

@@ -8,8 +8,10 @@ type HeroProps = {
 };
 
 // Staggered text entrance: a slow, soft drop. Only runs when reduced motion is off.
+// Two animations with the same timing: the drop and fade run on the compositor, so page-load
+// work can't make them stutter; the blur can't, so it is kept apart (see hero.css).
 const rise =
-  "motion-safe:animate-[hero-drop_1400ms_cubic-bezier(0.16,1,0.3,1)_both] motion-safe:will-change-[transform,opacity,filter]";
+  "motion-safe:animate-[hero-drop_1400ms_cubic-bezier(0.16,1,0.3,1)_both,hero-blur_1400ms_cubic-bezier(0.16,1,0.3,1)_both] motion-safe:will-change-[transform,opacity,filter]";
 
 // Hover: the shared hover-lift from globals.css (small lift + soft shadow, UAWR2-100).
 // Focus: the same accent outline as the site's other buttons.
@@ -122,7 +124,17 @@ function WaveBandLayer({ band }: { band: Band }) {
             </linearGradient>
           ))}
         </defs>
-        {band.grain ? <g filter={`url(#${id("grain")})`}>{paths}</g> : paths}
+        {band.grain ? (
+          <g filter={`url(#${id("grain")})`}>
+            {/* Unpainted, but needed: it makes the group as big as the filter region.
+                Otherwise Chrome crops the grain to the unblurred shape and the blur's
+                soft tail ends in a hard line. */}
+            <rect x={REGION.x} y={REGION.y} width={REGION.width} height={REGION.height} fill="none" />
+            {paths}
+          </g>
+        ) : (
+          paths
+        )}
       </svg>
       </div>
     </div>
